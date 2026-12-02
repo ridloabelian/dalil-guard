@@ -1,0 +1,1051 @@
+{
+  "generated_at": "2026-12-02T19:43:50Z",
+  "sources": [
+    {
+      "name": "quran",
+      "version": "v4",
+      "url": "https://api.quran.com/api/v4/quran/verses/uthmani",
+      "sha256": "3754c592dd15d7047d5b4339737ad3171c5c1d431a8c3e4c1eee7781c135d58c",
+      "record_count": 29,
+      "attribution": "Quran.com API v4 (Uthmani + Imlaei golden subset, full corpus = 6236 ayahs, imlaei_sha256=21faa1665da65908763433b4abe2d7f42db21983e7070f0b46ea6f9e3e65823d)",
+      "synced_at": "2026-12-02T19:43:50Z"
+    },
+    {
+      "name": "hadith:bukhari",
+      "version": "1",
+      "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.min.json",
+      "sha256": "f887d8724f75fb6e1d5d29342a173af5346ad9b933173c85e6e3cb570063ea33",
+      "record_count": 7,
+      "attribution": "fawazahmed0/hadith-api (Sahih al-Bukhari golden subset)",
+      "synced_at": "2026-12-02T19:43:50Z"
+    },
+    {
+      "name": "hadith:muslim",
+      "version": "1",
+      "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.min.json",
+      "sha256": "2cb296f3455ff8a3da9f6a0ca3de75da675788b2fb446ad316df297838e48217",
+      "record_count": 7,
+      "attribution": "fawazahmed0/hadith-api (Sahih Muslim golden subset)",
+      "synced_at": "2026-12-02T19:43:50Z"
+    }
+  ],
+  "surahs": [
+    {
+      "id": 1,
+      "name_simple": "Al-Fatihah",
+      "name_arabic": "الفاتحة",
+      "verses_count": 7
+    },
+    {
+      "id": 2,
+      "name_simple": "Al-Baqarah",
+      "name_arabic": "البقرة",
+      "verses_count": 286
+    },
+    {
+      "id": 3,
+      "name_simple": "Ali 'Imran",
+      "name_arabic": "آل عمران",
+      "verses_count": 200
+    },
+    {
+      "id": 4,
+      "name_simple": "An-Nisa",
+      "name_arabic": "النساء",
+      "verses_count": 176
+    },
+    {
+      "id": 5,
+      "name_simple": "Al-Ma'idah",
+      "name_arabic": "المائدة",
+      "verses_count": 120
+    },
+    {
+      "id": 6,
+      "name_simple": "Al-An'am",
+      "name_arabic": "الأنعام",
+      "verses_count": 165
+    },
+    {
+      "id": 7,
+      "name_simple": "Al-A'raf",
+      "name_arabic": "الأعراف",
+      "verses_count": 206
+    },
+    {
+      "id": 8,
+      "name_simple": "Al-Anfal",
+      "name_arabic": "الأنفال",
+      "verses_count": 75
+    },
+    {
+      "id": 9,
+      "name_simple": "At-Tawbah",
+      "name_arabic": "التوبة",
+      "verses_count": 129
+    },
+    {
+      "id": 10,
+      "name_simple": "Yunus",
+      "name_arabic": "يونس",
+      "verses_count": 109
+    },
+    {
+      "id": 11,
+      "name_simple": "Hud",
+      "name_arabic": "هود",
+      "verses_count": 123
+    },
+    {
+      "id": 12,
+      "name_simple": "Yusuf",
+      "name_arabic": "يوسف",
+      "verses_count": 111
+    },
+    {
+      "id": 13,
+      "name_simple": "Ar-Ra'd",
+      "name_arabic": "الرعد",
+      "verses_count": 43
+    },
+    {
+      "id": 14,
+      "name_simple": "Ibrahim",
+      "name_arabic": "ابراهيم",
+      "verses_count": 52
+    },
+    {
+      "id": 15,
+      "name_simple": "Al-Hijr",
+      "name_arabic": "الحجر",
+      "verses_count": 99
+    },
+    {
+      "id": 16,
+      "name_simple": "An-Nahl",
+      "name_arabic": "النحل",
+      "verses_count": 128
+    },
+    {
+      "id": 17,
+      "name_simple": "Al-Isra",
+      "name_arabic": "الإسراء",
+      "verses_count": 111
+    },
+    {
+      "id": 18,
+      "name_simple": "Al-Kahf",
+      "name_arabic": "الكهف",
+      "verses_count": 110
+    },
+    {
+      "id": 19,
+      "name_simple": "Maryam",
+      "name_arabic": "مريم",
+      "verses_count": 98
+    },
+    {
+      "id": 20,
+      "name_simple": "Taha",
+      "name_arabic": "طه",
+      "verses_count": 135
+    },
+    {
+      "id": 21,
+      "name_simple": "Al-Anbya",
+      "name_arabic": "الأنبياء",
+      "verses_count": 112
+    },
+    {
+      "id": 22,
+      "name_simple": "Al-Hajj",
+      "name_arabic": "الحج",
+      "verses_count": 78
+    },
+    {
+      "id": 23,
+      "name_simple": "Al-Mu'minun",
+      "name_arabic": "المؤمنون",
+      "verses_count": 118
+    },
+    {
+      "id": 24,
+      "name_simple": "An-Nur",
+      "name_arabic": "النور",
+      "verses_count": 64
+    },
+    {
+      "id": 25,
+      "name_simple": "Al-Furqan",
+      "name_arabic": "الفرقان",
+      "verses_count": 77
+    },
+    {
+      "id": 26,
+      "name_simple": "Ash-Shu'ara",
+      "name_arabic": "الشعراء",
+      "verses_count": 227
+    },
+    {
+      "id": 27,
+      "name_simple": "An-Naml",
+      "name_arabic": "النمل",
+      "verses_count": 93
+    },
+    {
+      "id": 28,
+      "name_simple": "Al-Qasas",
+      "name_arabic": "القصص",
+      "verses_count": 88
+    },
+    {
+      "id": 29,
+      "name_simple": "Al-'Ankabut",
+      "name_arabic": "العنكبوت",
+      "verses_count": 69
+    },
+    {
+      "id": 30,
+      "name_simple": "Ar-Rum",
+      "name_arabic": "الروم",
+      "verses_count": 60
+    },
+    {
+      "id": 31,
+      "name_simple": "Luqman",
+      "name_arabic": "لقمان",
+      "verses_count": 34
+    },
+    {
+      "id": 32,
+      "name_simple": "As-Sajdah",
+      "name_arabic": "السجدة",
+      "verses_count": 30
+    },
+    {
+      "id": 33,
+      "name_simple": "Al-Ahzab",
+      "name_arabic": "الأحزاب",
+      "verses_count": 73
+    },
+    {
+      "id": 34,
+      "name_simple": "Saba",
+      "name_arabic": "سبإ",
+      "verses_count": 54
+    },
+    {
+      "id": 35,
+      "name_simple": "Fatir",
+      "name_arabic": "فاطر",
+      "verses_count": 45
+    },
+    {
+      "id": 36,
+      "name_simple": "Ya-Sin",
+      "name_arabic": "يس",
+      "verses_count": 83
+    },
+    {
+      "id": 37,
+      "name_simple": "As-Saffat",
+      "name_arabic": "الصافات",
+      "verses_count": 182
+    },
+    {
+      "id": 38,
+      "name_simple": "Sad",
+      "name_arabic": "ص",
+      "verses_count": 88
+    },
+    {
+      "id": 39,
+      "name_simple": "Az-Zumar",
+      "name_arabic": "الزمر",
+      "verses_count": 75
+    },
+    {
+      "id": 40,
+      "name_simple": "Ghafir",
+      "name_arabic": "غافر",
+      "verses_count": 85
+    },
+    {
+      "id": 41,
+      "name_simple": "Fussilat",
+      "name_arabic": "فصلت",
+      "verses_count": 54
+    },
+    {
+      "id": 42,
+      "name_simple": "Ash-Shuraa",
+      "name_arabic": "الشورى",
+      "verses_count": 53
+    },
+    {
+      "id": 43,
+      "name_simple": "Az-Zukhruf",
+      "name_arabic": "الزخرف",
+      "verses_count": 89
+    },
+    {
+      "id": 44,
+      "name_simple": "Ad-Dukhan",
+      "name_arabic": "الدخان",
+      "verses_count": 59
+    },
+    {
+      "id": 45,
+      "name_simple": "Al-Jathiyah",
+      "name_arabic": "الجاثية",
+      "verses_count": 37
+    },
+    {
+      "id": 46,
+      "name_simple": "Al-Ahqaf",
+      "name_arabic": "الأحقاف",
+      "verses_count": 35
+    },
+    {
+      "id": 47,
+      "name_simple": "Muhammad",
+      "name_arabic": "محمد",
+      "verses_count": 38
+    },
+    {
+      "id": 48,
+      "name_simple": "Al-Fath",
+      "name_arabic": "الفتح",
+      "verses_count": 29
+    },
+    {
+      "id": 49,
+      "name_simple": "Al-Hujurat",
+      "name_arabic": "الحجرات",
+      "verses_count": 18
+    },
+    {
+      "id": 50,
+      "name_simple": "Qaf",
+      "name_arabic": "ق",
+      "verses_count": 45
+    },
+    {
+      "id": 51,
+      "name_simple": "Adh-Dhariyat",
+      "name_arabic": "الذاريات",
+      "verses_count": 60
+    },
+    {
+      "id": 52,
+      "name_simple": "At-Tur",
+      "name_arabic": "الطور",
+      "verses_count": 49
+    },
+    {
+      "id": 53,
+      "name_simple": "An-Najm",
+      "name_arabic": "النجم",
+      "verses_count": 62
+    },
+    {
+      "id": 54,
+      "name_simple": "Al-Qamar",
+      "name_arabic": "القمر",
+      "verses_count": 55
+    },
+    {
+      "id": 55,
+      "name_simple": "Ar-Rahman",
+      "name_arabic": "الرحمن",
+      "verses_count": 78
+    },
+    {
+      "id": 56,
+      "name_simple": "Al-Waqi'ah",
+      "name_arabic": "الواقعة",
+      "verses_count": 96
+    },
+    {
+      "id": 57,
+      "name_simple": "Al-Hadid",
+      "name_arabic": "الحديد",
+      "verses_count": 29
+    },
+    {
+      "id": 58,
+      "name_simple": "Al-Mujadila",
+      "name_arabic": "المجادلة",
+      "verses_count": 22
+    },
+    {
+      "id": 59,
+      "name_simple": "Al-Hashr",
+      "name_arabic": "الحشر",
+      "verses_count": 24
+    },
+    {
+      "id": 60,
+      "name_simple": "Al-Mumtahanah",
+      "name_arabic": "الممتحنة",
+      "verses_count": 13
+    },
+    {
+      "id": 61,
+      "name_simple": "As-Saf",
+      "name_arabic": "الصف",
+      "verses_count": 14
+    },
+    {
+      "id": 62,
+      "name_simple": "Al-Jumu'ah",
+      "name_arabic": "الجمعة",
+      "verses_count": 11
+    },
+    {
+      "id": 63,
+      "name_simple": "Al-Munafiqun",
+      "name_arabic": "المنافقون",
+      "verses_count": 11
+    },
+    {
+      "id": 64,
+      "name_simple": "At-Taghabun",
+      "name_arabic": "التغابن",
+      "verses_count": 18
+    },
+    {
+      "id": 65,
+      "name_simple": "At-Talaq",
+      "name_arabic": "الطلاق",
+      "verses_count": 12
+    },
+    {
+      "id": 66,
+      "name_simple": "At-Tahrim",
+      "name_arabic": "التحريم",
+      "verses_count": 12
+    },
+    {
+      "id": 67,
+      "name_simple": "Al-Mulk",
+      "name_arabic": "الملك",
+      "verses_count": 30
+    },
+    {
+      "id": 68,
+      "name_simple": "Al-Qalam",
+      "name_arabic": "القلم",
+      "verses_count": 52
+    },
+    {
+      "id": 69,
+      "name_simple": "Al-Haqqah",
+      "name_arabic": "الحاقة",
+      "verses_count": 52
+    },
+    {
+      "id": 70,
+      "name_simple": "Al-Ma'arij",
+      "name_arabic": "المعارج",
+      "verses_count": 44
+    },
+    {
+      "id": 71,
+      "name_simple": "Nuh",
+      "name_arabic": "نوح",
+      "verses_count": 28
+    },
+    {
+      "id": 72,
+      "name_simple": "Al-Jinn",
+      "name_arabic": "الجن",
+      "verses_count": 28
+    },
+    {
+      "id": 73,
+      "name_simple": "Al-Muzzammil",
+      "name_arabic": "المزمل",
+      "verses_count": 20
+    },
+    {
+      "id": 74,
+      "name_simple": "Al-Muddaththir",
+      "name_arabic": "المدثر",
+      "verses_count": 56
+    },
+    {
+      "id": 75,
+      "name_simple": "Al-Qiyamah",
+      "name_arabic": "القيامة",
+      "verses_count": 40
+    },
+    {
+      "id": 76,
+      "name_simple": "Al-Insan",
+      "name_arabic": "الانسان",
+      "verses_count": 31
+    },
+    {
+      "id": 77,
+      "name_simple": "Al-Mursalat",
+      "name_arabic": "المرسلات",
+      "verses_count": 50
+    },
+    {
+      "id": 78,
+      "name_simple": "An-Naba",
+      "name_arabic": "النبإ",
+      "verses_count": 40
+    },
+    {
+      "id": 79,
+      "name_simple": "An-Nazi'at",
+      "name_arabic": "النازعات",
+      "verses_count": 46
+    },
+    {
+      "id": 80,
+      "name_simple": "'Abasa",
+      "name_arabic": "عبس",
+      "verses_count": 42
+    },
+    {
+      "id": 81,
+      "name_simple": "At-Takwir",
+      "name_arabic": "التكوير",
+      "verses_count": 29
+    },
+    {
+      "id": 82,
+      "name_simple": "Al-Infitar",
+      "name_arabic": "الإنفطار",
+      "verses_count": 19
+    },
+    {
+      "id": 83,
+      "name_simple": "Al-Mutaffifin",
+      "name_arabic": "المطففين",
+      "verses_count": 36
+    },
+    {
+      "id": 84,
+      "name_simple": "Al-Inshiqaq",
+      "name_arabic": "الإنشقاق",
+      "verses_count": 25
+    },
+    {
+      "id": 85,
+      "name_simple": "Al-Buruj",
+      "name_arabic": "البروج",
+      "verses_count": 22
+    },
+    {
+      "id": 86,
+      "name_simple": "At-Tariq",
+      "name_arabic": "الطارق",
+      "verses_count": 17
+    },
+    {
+      "id": 87,
+      "name_simple": "Al-A'la",
+      "name_arabic": "الأعلى",
+      "verses_count": 19
+    },
+    {
+      "id": 88,
+      "name_simple": "Al-Ghashiyah",
+      "name_arabic": "الغاشية",
+      "verses_count": 26
+    },
+    {
+      "id": 89,
+      "name_simple": "Al-Fajr",
+      "name_arabic": "الفجر",
+      "verses_count": 30
+    },
+    {
+      "id": 90,
+      "name_simple": "Al-Balad",
+      "name_arabic": "البلد",
+      "verses_count": 20
+    },
+    {
+      "id": 91,
+      "name_simple": "Ash-Shams",
+      "name_arabic": "الشمس",
+      "verses_count": 15
+    },
+    {
+      "id": 92,
+      "name_simple": "Al-Layl",
+      "name_arabic": "الليل",
+      "verses_count": 21
+    },
+    {
+      "id": 93,
+      "name_simple": "Ad-Duhaa",
+      "name_arabic": "الضحى",
+      "verses_count": 11
+    },
+    {
+      "id": 94,
+      "name_simple": "Ash-Sharh",
+      "name_arabic": "الشرح",
+      "verses_count": 8
+    },
+    {
+      "id": 95,
+      "name_simple": "At-Tin",
+      "name_arabic": "التين",
+      "verses_count": 8
+    },
+    {
+      "id": 96,
+      "name_simple": "Al-'Alaq",
+      "name_arabic": "العلق",
+      "verses_count": 19
+    },
+    {
+      "id": 97,
+      "name_simple": "Al-Qadr",
+      "name_arabic": "القدر",
+      "verses_count": 5
+    },
+    {
+      "id": 98,
+      "name_simple": "Al-Bayyinah",
+      "name_arabic": "البينة",
+      "verses_count": 8
+    },
+    {
+      "id": 99,
+      "name_simple": "Az-Zalzalah",
+      "name_arabic": "الزلزلة",
+      "verses_count": 8
+    },
+    {
+      "id": 100,
+      "name_simple": "Al-'Adiyat",
+      "name_arabic": "العاديات",
+      "verses_count": 11
+    },
+    {
+      "id": 101,
+      "name_simple": "Al-Qari'ah",
+      "name_arabic": "القارعة",
+      "verses_count": 11
+    },
+    {
+      "id": 102,
+      "name_simple": "At-Takathur",
+      "name_arabic": "التكاثر",
+      "verses_count": 8
+    },
+    {
+      "id": 103,
+      "name_simple": "Al-'Asr",
+      "name_arabic": "العصر",
+      "verses_count": 3
+    },
+    {
+      "id": 104,
+      "name_simple": "Al-Humazah",
+      "name_arabic": "الهمزة",
+      "verses_count": 9
+    },
+    {
+      "id": 105,
+      "name_simple": "Al-Fil",
+      "name_arabic": "الفيل",
+      "verses_count": 5
+    },
+    {
+      "id": 106,
+      "name_simple": "Quraysh",
+      "name_arabic": "قريش",
+      "verses_count": 4
+    },
+    {
+      "id": 107,
+      "name_simple": "Al-Ma'un",
+      "name_arabic": "الماعون",
+      "verses_count": 7
+    },
+    {
+      "id": 108,
+      "name_simple": "Al-Kawthar",
+      "name_arabic": "الكوثر",
+      "verses_count": 3
+    },
+    {
+      "id": 109,
+      "name_simple": "Al-Kafirun",
+      "name_arabic": "الكافرون",
+      "verses_count": 6
+    },
+    {
+      "id": 110,
+      "name_simple": "An-Nasr",
+      "name_arabic": "النصر",
+      "verses_count": 3
+    },
+    {
+      "id": 111,
+      "name_simple": "Al-Masad",
+      "name_arabic": "المسد",
+      "verses_count": 5
+    },
+    {
+      "id": 112,
+      "name_simple": "Al-Ikhlas",
+      "name_arabic": "الإخلاص",
+      "verses_count": 4
+    },
+    {
+      "id": 113,
+      "name_simple": "Al-Falaq",
+      "name_arabic": "الفلق",
+      "verses_count": 5
+    },
+    {
+      "id": 114,
+      "name_simple": "An-Nas",
+      "name_arabic": "الناس",
+      "verses_count": 6
+    }
+  ],
+  "quran_ayahs": [
+    {
+      "surah": 1,
+      "ayah": 1,
+      "text_uthmani": "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
+      "text_imlaei": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+      "sha256": "1ad501ee473ec3953c6d669513e2ae2550ad333577aef0f156926b52f6972b61"
+    },
+    {
+      "surah": 1,
+      "ayah": 2,
+      "text_uthmani": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ",
+      "text_imlaei": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+      "sha256": "463f13295bc7d90e0ea221942d7b39359a137da8686420b58f63d0774eebda09"
+    },
+    {
+      "surah": 1,
+      "ayah": 3,
+      "text_uthmani": "ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
+      "text_imlaei": "الرَّحْمَٰنِ الرَّحِيمِ",
+      "sha256": "29fdcd850fbbaf0e4b6bb93077b4fb2c6cdbcc2d8d1826a3b8f24131bc7621c5"
+    },
+    {
+      "surah": 1,
+      "ayah": 4,
+      "text_uthmani": "مَـٰلِكِ يَوْمِ ٱلدِّينِ",
+      "text_imlaei": "مَالِكِ يَوْمِ الدِّينِ",
+      "sha256": "f19e0a517a68a043e08be6066abc107fff347f785c2ec1efe8b7364663923ee2"
+    },
+    {
+      "surah": 1,
+      "ayah": 5,
+      "text_uthmani": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+      "text_imlaei": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+      "sha256": "c44ba775d0ba7689a0d97e83a27cd9b5d917cb569f98013518018b591b42c015"
+    },
+    {
+      "surah": 1,
+      "ayah": 6,
+      "text_uthmani": "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ",
+      "text_imlaei": "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+      "sha256": "e257cf2a178fab0948da4af9d74b8b6152ba03a5d8c0e7179f46203cd3864c39"
+    },
+    {
+      "surah": 1,
+      "ayah": 7,
+      "text_uthmani": "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ",
+      "text_imlaei": "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
+      "sha256": "4a564d7b057f073d907a3faad63bd2b01eeee4c509d505e5ecf03ec803397eea"
+    },
+    {
+      "surah": 2,
+      "ayah": 2,
+      "text_uthmani": "ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+      "text_imlaei": "ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+      "sha256": "5d9fdbf423d4759bfb1781fd1043209b994972c8c986d0dd124029581b18a6ce"
+    },
+    {
+      "surah": 2,
+      "ayah": 183,
+      "text_uthmani": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ كُتِبَ عَلَيْكُمُ ٱلصِّيَامُ كَمَا كُتِبَ عَلَى ٱلَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ",
+      "text_imlaei": "يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ",
+      "sha256": "0e8c71a4e9c6430cb122301f52c2367e3889725bbe546d843387856275918c6d"
+    },
+    {
+      "surah": 2,
+      "ayah": 255,
+      "text_uthmani": "ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
+      "text_imlaei": "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+      "sha256": "f1f9b8cd879ba4b078e1dada34552c927339009c5b2551ec287c7ee261d17e3a"
+    },
+    {
+      "surah": 2,
+      "ayah": 275,
+      "text_uthmani": "ٱلَّذِينَ يَأْكُلُونَ ٱلرِّبَوٰا۟ لَا يَقُومُونَ إِلَّا كَمَا يَقُومُ ٱلَّذِى يَتَخَبَّطُهُ ٱلشَّيْطَـٰنُ مِنَ ٱلْمَسِّ ۚ ذَٰلِكَ بِأَنَّهُمْ قَالُوٓا۟ إِنَّمَا ٱلْبَيْعُ مِثْلُ ٱلرِّبَوٰا۟ ۗ وَأَحَلَّ ٱللَّهُ ٱلْبَيْعَ وَحَرَّمَ ٱلرِّبَوٰا۟ ۚ فَمَن جَآءَهُۥ مَوْعِظَةٌ مِّن رَّبِّهِۦ فَٱنتَهَىٰ فَلَهُۥ مَا سَلَفَ وَأَمْرُهُۥٓ إِلَى ٱللَّهِ ۖ وَمَنْ عَادَ فَأُو۟لَـٰٓئِكَ أَصْحَـٰبُ ٱلنَّارِ ۖ هُمْ فِيهَا خَـٰلِدُونَ",
+      "text_imlaei": "الَّذِينَ يَأْكُلُونَ الرِّبَا لَا يَقُومُونَ إِلَّا كَمَا يَقُومُ الَّذِي يَتَخَبَّطُهُ الشَّيْطَانُ مِنَ الْمَسِّ ۚ ذَٰلِكَ بِأَنَّهُمْ قَالُوا إِنَّمَا الْبَيْعُ مِثْلُ الرِّبَا ۗ وَأَحَلَّ اللَّهُ الْبَيْعَ وَحَرَّمَ الرِّبَا ۚ فَمَن جَاءَهُ مَوْعِظَةٌ مِّن رَّبِّهِ فَانتَهَىٰ فَلَهُ مَا سَلَفَ وَأَمْرُهُ إِلَى اللَّهِ ۖ وَمَنْ عَادَ فَأُولَٰئِكَ أَصْحَابُ النَّارِ ۖ هُمْ فِيهَا خَالِدُونَ",
+      "sha256": "e3daaaad119e8d53c1fb0161d6e9b0c79ca5cf7ef14475803fd59b13009eddde"
+    },
+    {
+      "surah": 2,
+      "ayah": 286,
+      "text_uthmani": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَـٰفِرِينَ",
+      "text_imlaei": "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنتَ مَوْلَانَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ",
+      "sha256": "7c05269f8e0e98a6b2a2f3ee43745b895ed4ae225a1ed6d2e567c0c3c6d88ec1"
+    },
+    {
+      "surah": 3,
+      "ayah": 103,
+      "text_uthmani": "وَٱعْتَصِمُوا۟ بِحَبْلِ ٱللَّهِ جَمِيعًا وَلَا تَفَرَّقُوا۟ ۚ وَٱذْكُرُوا۟ نِعْمَتَ ٱللَّهِ عَلَيْكُمْ إِذْ كُنتُمْ أَعْدَآءً فَأَلَّفَ بَيْنَ قُلُوبِكُمْ فَأَصْبَحْتُم بِنِعْمَتِهِۦٓ إِخْوَٰنًا وَكُنتُمْ عَلَىٰ شَفَا حُفْرَةٍ مِّنَ ٱلنَّارِ فَأَنقَذَكُم مِّنْهَا ۗ كَذَٰلِكَ يُبَيِّنُ ٱللَّهُ لَكُمْ ءَايَـٰتِهِۦ لَعَلَّكُمْ تَهْتَدُونَ",
+      "text_imlaei": "وَاعْتَصِمُوا بِحَبْلِ اللَّهِ جَمِيعًا وَلَا تَفَرَّقُوا ۚ وَاذْكُرُوا نِعْمَتَ اللَّهِ عَلَيْكُمْ إِذْ كُنتُمْ أَعْدَاءً فَأَلَّفَ بَيْنَ قُلُوبِكُمْ فَأَصْبَحْتُم بِنِعْمَتِهِ إِخْوَانًا وَكُنتُمْ عَلَىٰ شَفَا حُفْرَةٍ مِّنَ النَّارِ فَأَنقَذَكُم مِّنْهَا ۗ كَذَٰلِكَ يُبَيِّنُ اللَّهُ لَكُمْ آيَاتِهِ لَعَلَّكُمْ تَهْتَدُونَ",
+      "sha256": "e456afc042b255c62ac8c84db12cc850142d5f7eba89d3c4dd478349390bfe4d"
+    },
+    {
+      "surah": 3,
+      "ayah": 190,
+      "text_uthmani": "إِنَّ فِى خَلْقِ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضِ وَٱخْتِلَـٰفِ ٱلَّيْلِ وَٱلنَّهَارِ لَـَٔايَـٰتٍ لِّأُو۟لِى ٱلْأَلْبَـٰبِ",
+      "text_imlaei": "إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ وَاخْتِلَافِ اللَّيْلِ وَالنَّهَارِ لَآيَاتٍ لِّأُولِي الْأَلْبَابِ",
+      "sha256": "a9dd938c135257da80df7cf29a8e21715aaa84ede2f3e464a0fc4287c6917a00"
+    },
+    {
+      "surah": 4,
+      "ayah": 59,
+      "text_uthmani": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ أَطِيعُوا۟ ٱللَّهَ وَأَطِيعُوا۟ ٱلرَّسُولَ وَأُو۟لِى ٱلْأَمْرِ مِنكُمْ ۖ فَإِن تَنَـٰزَعْتُمْ فِى شَىْءٍ فَرُدُّوهُ إِلَى ٱللَّهِ وَٱلرَّسُولِ إِن كُنتُمْ تُؤْمِنُونَ بِٱللَّهِ وَٱلْيَوْمِ ٱلْـَٔاخِرِ ۚ ذَٰلِكَ خَيْرٌ وَأَحْسَنُ تَأْوِيلًا",
+      "text_imlaei": "يَا أَيُّهَا الَّذِينَ آمَنُوا أَطِيعُوا اللَّهَ وَأَطِيعُوا الرَّسُولَ وَأُولِي الْأَمْرِ مِنكُمْ ۖ فَإِن تَنَازَعْتُمْ فِي شَيْءٍ فَرُدُّوهُ إِلَى اللَّهِ وَالرَّسُولِ إِن كُنتُمْ تُؤْمِنُونَ بِاللَّهِ وَالْيَوْمِ الْآخِرِ ۚ ذَٰلِكَ خَيْرٌ وَأَحْسَنُ تَأْوِيلًا",
+      "sha256": "471cb253244add04e1d07d17b4ed72f9c065f581ebffc3e08f7b161b45653a38"
+    },
+    {
+      "surah": 5,
+      "ayah": 3,
+      "text_uthmani": "حُرِّمَتْ عَلَيْكُمُ ٱلْمَيْتَةُ وَٱلدَّمُ وَلَحْمُ ٱلْخِنزِيرِ وَمَآ أُهِلَّ لِغَيْرِ ٱللَّهِ بِهِۦ وَٱلْمُنْخَنِقَةُ وَٱلْمَوْقُوذَةُ وَٱلْمُتَرَدِّيَةُ وَٱلنَّطِيحَةُ وَمَآ أَكَلَ ٱلسَّبُعُ إِلَّا مَا ذَكَّيْتُمْ وَمَا ذُبِحَ عَلَى ٱلنُّصُبِ وَأَن تَسْتَقْسِمُوا۟ بِٱلْأَزْلَـٰمِ ۚ ذَٰلِكُمْ فِسْقٌ ۗ ٱلْيَوْمَ يَئِسَ ٱلَّذِينَ كَفَرُوا۟ مِن دِينِكُمْ فَلَا تَخْشَوْهُمْ وَٱخْشَوْنِ ۚ ٱلْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ وَأَتْمَمْتُ عَلَيْكُمْ نِعْمَتِى وَرَضِيتُ لَكُمُ ٱلْإِسْلَـٰمَ دِينًا ۚ فَمَنِ ٱضْطُرَّ فِى مَخْمَصَةٍ غَيْرَ مُتَجَانِفٍ لِّإِثْمٍ ۙ فَإِنَّ ٱللَّهَ غَفُورٌ رَّحِيمٌ",
+      "text_imlaei": "حُرِّمَتْ عَلَيْكُمُ الْمَيْتَةُ وَالدَّمُ وَلَحْمُ الْخِنزِيرِ وَمَا أُهِلَّ لِغَيْرِ اللَّهِ بِهِ وَالْمُنْخَنِقَةُ وَالْمَوْقُوذَةُ وَالْمُتَرَدِّيَةُ وَالنَّطِيحَةُ وَمَا أَكَلَ السَّبُعُ إِلَّا مَا ذَكَّيْتُمْ وَمَا ذُبِحَ عَلَى النُّصُبِ وَأَن تَسْتَقْسِمُوا بِالْأَزْلَامِ ۚ ذَٰلِكُمْ فِسْقٌ ۗ الْيَوْمَ يَئِسَ الَّذِينَ كَفَرُوا مِن دِينِكُمْ فَلَا تَخْشَوْهُمْ وَاخْشَوْنِ ۚ الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ وَأَتْمَمْتُ عَلَيْكُمْ نِعْمَتِي وَرَضِيتُ لَكُمُ الْإِسْلَامَ دِينًا ۚ فَمَنِ اضْطُرَّ فِي مَخْمَصَةٍ غَيْرَ مُتَجَانِفٍ لِّإِثْمٍ ۙ فَإِنَّ اللَّهَ غَفُورٌ رَّحِيمٌ",
+      "sha256": "719d586cab5c12d7d12c8f5ed2ab7ead4b5791cc2d33956e759034c86d33b8ba"
+    },
+    {
+      "surah": 17,
+      "ayah": 23,
+      "text_uthmani": "۞ وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوٓا۟ إِلَّآ إِيَّاهُ وَبِٱلْوَٰلِدَيْنِ إِحْسَـٰنًا ۚ إِمَّا يَبْلُغَنَّ عِندَكَ ٱلْكِبَرَ أَحَدُهُمَآ أَوْ كِلَاهُمَا فَلَا تَقُل لَّهُمَآ أُفٍّ وَلَا تَنْهَرْهُمَا وَقُل لَّهُمَا قَوْلًا كَرِيمًا",
+      "text_imlaei": "وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ وَبِالْوَالِدَيْنِ إِحْسَانًا ۚ إِمَّا يَبْلُغَنَّ عِندَكَ الْكِبَرَ أَحَدُهُمَا أَوْ كِلَاهُمَا فَلَا تَقُل لَّهُمَا أُفٍّ وَلَا تَنْهَرْهُمَا وَقُل لَّهُمَا قَوْلًا كَرِيمًا",
+      "sha256": "92a3158afc5407dc953ebe666262de906a317b8e5e1a5de2e052ed7fc16fdae1"
+    },
+    {
+      "surah": 33,
+      "ayah": 21,
+      "text_uthmani": "لَّقَدْ كَانَ لَكُمْ فِى رَسُولِ ٱللَّهِ أُسْوَةٌ حَسَنَةٌ لِّمَن كَانَ يَرْجُوا۟ ٱللَّهَ وَٱلْيَوْمَ ٱلْـَٔاخِرَ وَذَكَرَ ٱللَّهَ كَثِيرًا",
+      "text_imlaei": "لَّقَدْ كَانَ لَكُمْ فِي رَسُولِ اللَّهِ أُسْوَةٌ حَسَنَةٌ لِّمَن كَانَ يَرْجُو اللَّهَ وَالْيَوْمَ الْآخِرَ وَذَكَرَ اللَّهَ كَثِيرًا",
+      "sha256": "ff5426d58410174ff245580178f7a690ecb32220c3c3aec579b5e1b6e611bece"
+    },
+    {
+      "surah": 49,
+      "ayah": 13,
+      "text_uthmani": "يَـٰٓأَيُّهَا ٱلنَّاسُ إِنَّا خَلَقْنَـٰكُم مِّن ذَكَرٍ وَأُنثَىٰ وَجَعَلْنَـٰكُمْ شُعُوبًا وَقَبَآئِلَ لِتَعَارَفُوٓا۟ ۚ إِنَّ أَكْرَمَكُمْ عِندَ ٱللَّهِ أَتْقَىٰكُمْ ۚ إِنَّ ٱللَّهَ عَلِيمٌ خَبِيرٌ",
+      "text_imlaei": "يَا أَيُّهَا النَّاسُ إِنَّا خَلَقْنَاكُم مِّن ذَكَرٍ وَأُنثَىٰ وَجَعَلْنَاكُمْ شُعُوبًا وَقَبَائِلَ لِتَعَارَفُوا ۚ إِنَّ أَكْرَمَكُمْ عِندَ اللَّهِ أَتْقَاكُمْ ۚ إِنَّ اللَّهَ عَلِيمٌ خَبِيرٌ",
+      "sha256": "f2bac1388976aea218d38975297ee34955efd3785ddd0bb6d761c2b37710eb13"
+    },
+    {
+      "surah": 94,
+      "ayah": 5,
+      "text_uthmani": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+      "text_imlaei": "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
+      "sha256": "46d6e18e05512d5f0fcb4c35e4af2aaece5db115e0a1a3681510ceeb6f09724e"
+    },
+    {
+      "surah": 94,
+      "ayah": 6,
+      "text_uthmani": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+      "text_imlaei": "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+      "sha256": "abb0d076396621c83d5a91f74e71dd0383df4816b428d44abfb0da0a9e998aab"
+    },
+    {
+      "surah": 103,
+      "ayah": 1,
+      "text_uthmani": "وَٱلْعَصْرِ",
+      "text_imlaei": "وَالْعَصْرِ",
+      "sha256": "78869f0afaa443cf820dc6957322f700d4afb4fe46eba58f6ded73935a0cd51e"
+    },
+    {
+      "surah": 103,
+      "ayah": 2,
+      "text_uthmani": "إِنَّ ٱلْإِنسَـٰنَ لَفِى خُسْرٍ",
+      "text_imlaei": "إِنَّ الْإِنسَانَ لَفِي خُسْرٍ",
+      "sha256": "517da9610f5f41ef7e24c4b1597a348ea3df322bc1fc55444dc0b40341eb6e4f"
+    },
+    {
+      "surah": 103,
+      "ayah": 3,
+      "text_uthmani": "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ",
+      "text_imlaei": "إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ",
+      "sha256": "80a0e66b33072202fed4926e542158483943ef21987f1345f9427267a432b68b"
+    },
+    {
+      "surah": 112,
+      "ayah": 1,
+      "text_uthmani": "قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+      "text_imlaei": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+      "sha256": "5479eee85e42dd3315cb339a95115328f2617f0d23214c832cc38f519d6ccd35"
+    },
+    {
+      "surah": 112,
+      "ayah": 2,
+      "text_uthmani": "ٱللَّهُ ٱلصَّمَدُ",
+      "text_imlaei": "اللَّهُ الصَّمَدُ",
+      "sha256": "a30b680c0f56ff9a29c1384eac94f728f9cfd0e8f1d3798a2e4916d91e57f57e"
+    },
+    {
+      "surah": 112,
+      "ayah": 3,
+      "text_uthmani": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+      "text_imlaei": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+      "sha256": "fe38e7c9006a6b6032988cba2fbf80978274b83513edc6338bd33cdf8cda5e30"
+    },
+    {
+      "surah": 112,
+      "ayah": 4,
+      "text_uthmani": "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ",
+      "text_imlaei": "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+      "sha256": "501757e7e551d18bc11deafa6e6fc4e5290fc31931b59ac5d12d89716efe273d"
+    },
+    {
+      "surah": 114,
+      "ayah": 6,
+      "text_uthmani": "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+      "text_imlaei": "مِنَ الْجِنَّةِ وَالنَّاسِ",
+      "sha256": "afe439d2346201551930d0c231ab3a35f2c90f1a5ebb09fc797707059732d756"
+    }
+  ],
+  "hadiths": [
+    {
+      "collection": "bukhari",
+      "hadith_number": "1",
+      "arabic_number": "1",
+      "book_number": "1",
+      "book_name": "Revelation",
+      "text_arabic": "حَدَّثَنَا الْحُمَيْدِيُّ عَبْدُ اللَّهِ بْنُ الزُّبَيْرِ ، قَالَ : حَدَّثَنَا سُفْيَانُ ، قَالَ : حَدَّثَنَا يَحْيَى بْنُ سَعِيدٍ الْأَنْصَارِيُّ ، قَالَ : أَخْبَرَنِي مُحَمَّدُ بْنُ إِبْرَاهِيمَ التَّيْمِيُّ ، أَنَّهُ سَمِعَ عَلْقَمَةَ بْنَ وَقَّاصٍ اللَّيْثِيَّ ، يَقُولُ : سَمِعْتُ عُمَرَ بْنَ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُ عَلَى الْمِنْبَرِ، قَالَ : سَمِعْتُ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، يَقُولُ : \" إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا، فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ",
+      "text_en": "Narrated 'Umar bin Al-Khattab: I heard Allah's Messenger (ﷺ) saying, \"The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended. So whoever emigrated for worldly benefits or for a woman to marry, his emigration was for what he emigrated for"
+    },
+    {
+      "collection": "bukhari",
+      "hadith_number": "2",
+      "arabic_number": "2",
+      "book_number": "1",
+      "book_name": "Revelation",
+      "text_arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ، قَالَ أَخْبَرَنَا مَالِكٌ، عَنْ هِشَامِ بْنِ عُرْوَةَ، عَنْ أَبِيهِ، عَنْ عَائِشَةَ أُمِّ الْمُؤْمِنِينَ ـ رضى الله عنها ـ أَنَّ الْحَارِثَ بْنَ هِشَامٍ ـ رضى الله عنه ـ سَأَلَ رَسُولَ اللَّهِ صلى الله عليه وسلم فَقَالَ يَا رَسُولَ اللَّهِ كَيْفَ يَأْتِيكَ الْوَحْىُ فَقَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ أَحْيَانًا يَأْتِينِي مِثْلَ صَلْصَلَةِ الْجَرَسِ ـ وَهُوَ أَشَدُّهُ عَلَىَّ ـ فَيُفْصَمُ عَنِّي وَقَدْ وَعَيْتُ عَنْهُ مَا قَالَ، وَأَحْيَانًا يَتَمَثَّلُ لِيَ الْمَلَكُ رَجُلاً فَيُكَلِّمُنِي فَأَعِي مَا يَقُولُ ‏\"‏‏.‏ قَالَتْ عَائِشَةُ رضى الله عنها وَلَقَدْ رَأَيْتُهُ يَنْزِلُ عَلَيْهِ الْوَحْىُ فِي الْيَوْمِ الشَّدِيدِ الْبَرْدِ، فَيَفْصِمُ عَنْهُ وَإِنَّ جَبِينَهُ لَيَتَفَصَّدُ عَرَقًا‏.‏",
+      "text_en": "Narrated 'Aisha: (the mother of the faithful believers) Al-Harith bin Hisham asked Allah's Messenger (ﷺ) \"O Allah's Messenger (ﷺ)! How is the Divine Inspiration revealed to you?\" Allah's Messenger (ﷺ) replied, \"Sometimes it is (revealed) like the ringing of a bell, this form of Inspiration is the hardest of all and then this state passes off after I have grasped what is inspired. Sometimes the Angel comes in the form of a man and talks to me and I grasp whatever he says.\" 'Aisha added: Verily I saw the Prophet (ﷺ) being inspired divinely on a very cold day and noticed the sweat dropping from his forehead (as the Inspiration was over)"
+    },
+    {
+      "collection": "bukhari",
+      "hadith_number": "8",
+      "arabic_number": "8",
+      "book_number": "2",
+      "book_name": "Belief",
+      "text_arabic": "حَدَّثَنَا عُبَيْدُ اللَّهِ بْنُ مُوسَى، قَالَ أَخْبَرَنَا حَنْظَلَةُ بْنُ أَبِي سُفْيَانَ، عَنْ عِكْرِمَةَ بْنِ خَالِدٍ، عَنِ ابْنِ عُمَرَ ـ رضى الله عنهما ـ قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ بُنِيَ الإِسْلاَمُ عَلَى خَمْسٍ شَهَادَةِ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقَامِ الصَّلاَةِ، وَإِيتَاءِ الزَّكَاةِ، وَالْحَجِّ، وَصَوْمِ رَمَضَانَ ‏\"‏‏.‏",
+      "text_en": "Narrated Ibn 'Umar: Allah's Messenger (ﷺ) said: Islam is based on (the following) five (principles): 1. To testify that none has the right to be worshipped but Allah and Muhammad is Allah's Messenger (ﷺ). 2. To offer the (compulsory congregational) prayers dutifully and perfectly. 3. To pay Zakat (i.e. obligatory charity) . 4. To perform Hajj. (i.e. Pilgrimage to Mecca) 5. To observe fast during the month of Ramadan"
+    },
+    {
+      "collection": "bukhari",
+      "hadith_number": "13",
+      "arabic_number": "13",
+      "book_number": "2",
+      "book_name": "Belief",
+      "text_arabic": "حَدَّثَنَا مُسَدَّدٌ، قَالَ حَدَّثَنَا يَحْيَى، عَنْ شُعْبَةَ، عَنْ قَتَادَةَ، عَنْ أَنَسٍ ـ رضى الله عنه ـ عَنِ النَّبِيِّ صلى الله عليه وسلم‏.‏ وَعَنْ حُسَيْنٍ الْمُعَلِّمِ، قَالَ حَدَّثَنَا قَتَادَةُ، عَنْ أَنَسٍ، عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ ‏ \"‏ لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ ‏\"‏‏.‏",
+      "text_en": "Narrated Anas: The Prophet (ﷺ) said, \"None of you will have faith till he wishes for his (Muslim) brother what he likes for himself"
+    },
+    {
+      "collection": "bukhari",
+      "hadith_number": "52",
+      "arabic_number": "52",
+      "book_number": "2",
+      "book_name": "Belief",
+      "text_arabic": "حَدَّثَنَا أَبُو نُعَيْمٍ، حَدَّثَنَا زَكَرِيَّاءُ، عَنْ عَامِرٍ، قَالَ سَمِعْتُ النُّعْمَانَ بْنَ بَشِيرٍ، يَقُولُ سَمِعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏ \"‏ الْحَلاَلُ بَيِّنٌ وَالْحَرَامُ بَيِّنٌ، وَبَيْنَهُمَا مُشَبَّهَاتٌ لاَ يَعْلَمُهَا كَثِيرٌ مِنَ النَّاسِ، فَمَنِ اتَّقَى الْمُشَبَّهَاتِ اسْتَبْرَأَ لِدِيِنِهِ وَعِرْضِهِ، وَمَنْ وَقَعَ فِي الشُّبُهَاتِ كَرَاعٍ يَرْعَى حَوْلَ الْحِمَى، يُوشِكُ أَنْ يُوَاقِعَهُ‏.‏ أَلاَ وَإِنَّ لِكُلِّ مَلِكٍ حِمًى، أَلاَ إِنَّ حِمَى اللَّهِ فِي أَرْضِهِ مَحَارِمُهُ، أَلاَ وَإِنَّ فِي الْجَسَدِ مُضْغَةً إِذَا صَلَحَتْ صَلَحَ الْجَسَدُ كُلُّهُ، وَإِذَا فَسَدَتْ فَسَدَ الْجَسَدُ كُلُّهُ‏.‏ أَلاَ وَهِيَ الْقَلْبُ ‏\"‏‏.‏",
+      "text_en": "Narrated An-Nu'man bin Bashir: I heard Allah's Messenger (ﷺ) saying, 'Both legal and illegal things are evident but in between them there are doubtful (suspicious) things and most of the people have no knowledge about them. So whoever saves himself from these suspicious things saves his religion and his honor. And whoever indulges in these suspicious things is like a shepherd who grazes (his animals) near the Hima (private pasture) of someone else and at any moment he is liable to get in it. (O people!) Beware! Every king has a Hima and the Hima of Allah on the earth is His illegal (forbidden) things. Beware! There is a piece of flesh in the body if it becomes good (reformed) the whole body becomes good but if it gets spoilt the whole body gets spoilt and that is the heart"
+    },
+    {
+      "collection": "bukhari",
+      "hadith_number": "6018",
+      "arabic_number": "6018",
+      "book_number": "78",
+      "book_name": "Good Manners and Form (Al-Adab)",
+      "text_arabic": "حَدَّثَنَا قُتَيْبَةُ بْنُ سَعِيدٍ، حَدَّثَنَا أَبُو الأَحْوَصِ، عَنْ أَبِي حَصِينٍ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلاَ يُؤْذِ جَارَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيُكْرِمْ ضَيْفَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ ‏\"‏‏.‏",
+      "text_en": "Narrated Abu Huraira:Allah's Messenger (ﷺ) said, \"Anybody who believes in Allah and the Last Day should not harm his neighbor, and anybody who believes in Allah and the Last Day should entertain his guest generously and anybody who believes in Allah and the Last Day should talk what is good or keep quiet. (i.e. abstain from all kinds of evil and dirty talk)"
+    },
+    {
+      "collection": "bukhari",
+      "hadith_number": "7563",
+      "arabic_number": "7563",
+      "book_number": "97",
+      "book_name": "Oneness, Uniqueness of Allah (Tawheed)",
+      "text_arabic": "حَدَّثَنِي أَحْمَدُ بْنُ إِشْكَابٍ، حَدَّثَنَا مُحَمَّدُ بْنُ فُضَيْلٍ، عَنْ عُمَارَةَ بْنِ الْقَعْقَاعِ، عَنْ أَبِي زُرْعَةَ، عَنْ أَبِي هُرَيْرَةَ ـ رضى الله عنه ـ قَالَ قَالَ النَّبِيُّ صلى الله عليه وسلم ‏ \"‏ كَلِمَتَانِ حَبِيبَتَانِ إِلَى الرَّحْمَنِ، خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ ‏\"‏ ‏.‏",
+      "text_en": "Narrated Abu Huraira:The Prophet (ﷺ) said, \"(There are) two words which are dear to the Beneficent (Allah) and very light (easy) for the tongue (to say), but very heavy in weight in the balance. They are: ''Subhan Allah wa-bi hamdihi'' and ''Subhan Allah Al-`Azim.\" (see Hadith)"
+    },
+    {
+      "collection": "muslim",
+      "hadith_number": "93",
+      "arabic_number": "8.01",
+      "book_number": "1",
+      "book_name": "The Book of Faith",
+      "text_arabic": "حَدَّثَنِي أَبُو خَيْثَمَةَ، زُهَيْرُ بْنُ حَرْبٍ حَدَّثَنَا وَكِيعٌ، عَنْ كَهْمَسٍ، عَنْ عَبْدِ اللَّهِ بْنِ بُرَيْدَةَ، عَنْ يَحْيَى بْنِ يَعْمَرَ، ح وَحَدَّثَنَا عُبَيْدُ اللَّهِ بْنُ مُعَاذٍ الْعَنْبَرِيُّ، - وَهَذَا حَدِيثُهُ - حَدَّثَنَا أَبِي، حَدَّثَنَا كَهْمَسٌ، عَنِ ابْنِ بُرَيْدَةَ، عَنْ يَحْيَى بْنِ يَعْمَرَ، قَالَ كَانَ أَوَّلَ مَنْ قَالَ فِي الْقَدَرِ بِالْبَصْرَةِ مَعْبَدٌ الْجُهَنِيُّ فَانْطَلَقْتُ أَنَا وَحُمَيْدُ بْنُ عَبْدِ الرَّحْمَنِ الْحِمْيَرِيُّ حَاجَّيْنِ أَوْ مُعْتَمِرَيْنِ فَقُلْنَا لَوْ لَقِينَا أَحَدًا مِنْ أَصْحَابِ رَسُولِ اللَّهِ صلى الله عليه وسلم فَسَأَلْنَاهُ عَمَّا يَقُولُ هَؤُلاَءِ فِي الْقَدَرِ فَوُفِّقَ لَنَا عَبْدُ اللَّهِ بْنُ عُمَرَ بْنِ الْخَطَّابِ دَاخِلاً الْمَسْجِدَ فَاكْتَنَفْتُهُ أَنَا وَصَاحِبِي أَحَدُنَا عَنْ يَمِينِهِ وَالآخَرُ عَنْ شِمَالِهِ فَظَنَنْتُ أَنَّ صَاحِبِي سَيَكِلُ الْكَلاَمَ إِلَىَّ فَقُلْتُ أَبَا عَبْدِ الرَّحْمَنِ إِنَّهُ قَدْ ظَهَرَ قِبَلَنَا نَاسٌ يَقْرَءُونَ الْقُرْآنَ وَيَتَقَفَّرُونَ الْعِلْمَ - وَذَكَرَ مِنْ شَأْنِهِمْ - وَأَنَّهُمْ يَزْعُمُونَ أَنْ لاَ قَدَرَ وَأَنَّ الأَمْرَ أُنُفٌ ‏.‏ قَالَ فَإِذَا لَقِيتَ أُولَئِكَ فَأَخْبِرْهُمْ أَنِّي بَرِيءٌ مِنْهُمْ وَأَنَّهُمْ بُرَآءُ مِنِّي وَالَّذِي يَحْلِفُ بِهِ عَبْدُ اللَّهِ بْنُ عُمَرَ لَوْ أَنَّ لأَحَدِهِمْ مِثْلَ أُحُدٍ ذَهَبًا فَأَنْفَقَهُ مَا قَبِلَ اللَّهُ مِنْهُ حَتَّى يُؤْمِنَ بِالْقَدَرِ ثُمَّ قَالَ حَدَّثَنِي أَبِي عُمَرُ بْنُ الْخَطَّابِ قَالَ بَيْنَمَا نَحْنُ عِنْدَ رَسُولِ اللَّهِ صلى الله عليه وسلم ذَاتَ يَوْمٍ إِذْ طَلَعَ عَلَيْنَا رَجُلٌ شَدِيدُ بَيَاضِ الثِّيَابِ شَدِيدُ سَوَادِ الشَّعَرِ لاَ يُرَى عَلَيْهِ أَثَرُ السَّفَرِ وَلاَ يَعْرِفُهُ مِنَّا أَحَدٌ حَتَّى جَلَسَ إِلَى النَّبِيِّ صلى الله عليه وسلم فَأَسْنَدَ رُكْبَتَيْهِ إِلَى رُكْبَتَيْهِ وَوَضَعَ كَفَّيْهِ عَلَى فَخِذَيْهِ وَقَالَ يَا مُحَمَّدُ أَخْبِرْنِي عَنِ الإِسْلاَمِ ‏.‏ فَقَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏\"‏ الإِسْلاَمُ أَنْ تَشْهَدَ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ وَتُقِيمَ الصَّلاَةَ وَتُؤْتِيَ الزَّكَاةَ وَتَصُومَ رَمَضَانَ وَتَحُجَّ الْبَيْتَ إِنِ اسْتَطَعْتَ إِلَيْهِ سَبِيلاً ‏.‏ قَالَ صَدَقْتَ ‏.‏ قَالَ فَعَجِبْنَا لَهُ يَسْأَلُهُ وَيُصَدِّقُهُ ‏.‏ قَالَ فَأَخْبِرْنِي عَنِ الإِيمَانِ ‏.‏ قَالَ ‏\"‏ أَنْ تُؤْمِنَ بِاللَّهِ وَمَلاَئِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ وَالْيَوْمِ الآخِرِ وَتُؤْمِنَ بِالْقَدَرِ خَيْرِهِ وَشَرِّهِ ‏\"‏ ‏.‏ قَالَ صَدَقْتَ ‏.‏ قَالَ فَأَخْبِرْنِي عَنِ الإِحْسَانِ ‏.‏ قَالَ ‏\"‏ أَنْ تَعْبُدَ اللَّهَ كَأَنَّكَ تَرَاهُ فَإِنْ لَمْ تَكُنْ تَرَاهُ فَإِنَّهُ يَرَاكَ ‏\"‏ ‏.‏ قَالَ فَأَخْبِرْنِي عَنِ السَّاعَةِ ‏.‏ قَالَ ‏\"‏ مَا الْمَسْئُولُ عَنْهَا بِأَعْلَمَ مِنَ السَّائِلِ ‏\"‏ ‏.‏ قَالَ فَأَخْبِرْنِي عَنْ أَمَارَتِهَا ‏.‏ قَالَ ‏\"‏ أَنْ تَلِدَ الأَمَةُ رَبَّتَهَا وَأَنْ تَرَى الْحُفَاةَ الْعُرَاةَ الْعَالَةَ رِعَاءَ الشَّاءِ يَتَطَاوَلُونَ فِي الْبُنْيَانِ ‏\"‏ ‏.‏ قَالَ ثُمَّ انْطَلَقَ فَلَبِثْتُ مَلِيًّا ثُمَّ قَالَ لِي ‏\"‏ يَا عُمَرُ أَتَدْرِي مَنِ السَّائِلُ ‏\"‏ ‏.‏ قُلْتُ اللَّهُ وَرَسُولُهُ أَعْلَمُ ‏.‏ قَالَ ‏\"‏ فَإِنَّهُ جِبْرِيلُ أَتَاكُمْ يُعَلِّمُكُمْ دِينَكُمْ ‏\"‏ ‏.‏",
+      "text_en": "It is narrated on the authority of Yahya b. Ya'mur that the first man who discussed qadr (Divine Decree) in Basra was Ma'bad al-Juhani. I along with Humaid b. 'Abdur-Rahman Himyari set out for pilgrimage or for 'Umrah and said:Should it so happen that we come into contact with one of the Companions of the Messenger of Allah (peace be upon him) we shall ask him about what is talked about taqdir (Divine Decree). Accidentally we came across Abdullah ibn Umar ibn al-Khattab, while he was entering the mosque. My companion and I surrounded him. One of us (stood) on his right and the other stood on his left. I expected that my companion would authorize me to speak. I therefore said: Abu Abdur Rahman! There have appeared some people in our land who recite the Qur'an and pursue knowledge. And then after talking about their affairs, added: They (such people) claim that there is no such thing as Divine Decree and events are not predestined. He (Abdullah ibn Umar) said: When you happen to meet such people tell them that I have nothing to do with them and they have nothing to do with me. And verily they are in no way responsible for my (belief). Abdullah ibn Umar swore by Him (the Lord) (and said): If any one of them (who does not believe in the Divine Decree) had with him gold equal to the bulk of (the mountain) Uhud and spent it (in the way of Allah), Allah would not accept it unless he affirmed his faith in Divine Decree. He further said: My father, Umar ibn al-Khattab, told me: One day we were sitting in the company of Allah's Apostle (peace be upon him) when there appeared before us a man dressed in pure white clothes, his hair extraordinarily black. There were no signs of travel on him. None amongst us recognized him. At last he sat with the Apostle (peace be upon him) He knelt before him placed his palms on his thighs and said: Muhammad, inform me about al-Islam. The Messenger of Allah (peace be upon him) said: Al-Islam implies that you testify that there is no god but Allah and that Muhammad is the messenger of Allah, and you establish prayer, pay Zakat, observe the fast of Ramadan, and perform pilgrimage to the (House) if you are solvent enough (to bear the expense of) the journey. He (the inquirer) said: You have told the truth. He (Umar ibn al-Khattab) said: It amazed us that he would put the question and then he would himself verify the truth. He (the inquirer) said: Inform me about Iman (faith). He (the Holy Prophet) replied: That you affirm your faith in Allah, in His angels, in His Books, in His Apostles, in the Day of Judgment, and you affirm your faith in the Divine Decree about good and evil. He (the inquirer) said: You have told the truth. He (the inquirer) again said: Inform me about al-Ihsan (performance of good deeds). He (the Holy Prophet) said: That you worship Allah as if you are seeing Him, for though you don't see Him, He, verily, sees you. He (the enquirer) again said: Inform me about the hour (of the Doom). He (the Holy Prophet) remarked: One who is asked knows no more than the one who is inquiring (about it). He (the inquirer) said: Tell me some of its indications. He (the Holy Prophet) said: That the slave-girl will give birth to her mistress and master, that you will find barefooted, destitute goat-herds vying with one another in the construction of magnificent buildings. He (the narrator, Umar ibn al-Khattab) said: Then he (the inquirer) went on his way but I stayed with him (the Holy Prophet) for a long while. He then, said to me: Umar, do you know who this inquirer was? I replied: Allah and His Apostle knows best. He (the Holy Prophet) remarked: He was Gabriel (the angel). He came to you in order to instruct you in matters of religion"
+    },
+    {
+      "collection": "muslim",
+      "hadith_number": "123",
+      "arabic_number": "19.03",
+      "book_number": "1",
+      "book_name": "The Book of Faith",
+      "text_arabic": "حَدَّثَنَا أُمَيَّةُ بْنُ بِسْطَامَ الْعَيْشِيُّ، حَدَّثَنَا يَزِيدُ بْنُ زُرَيْعٍ، حَدَّثَنَا رَوْحٌ، - وَهُوَ ابْنُ الْقَاسِمِ - عَنْ إِسْمَاعِيلَ بْنِ أُمَيَّةَ، عَنْ يَحْيَى بْنِ عَبْدِ اللَّهِ بْنِ صَيْفِيٍّ، عَنْ أَبِي مَعْبَدٍ، عَنِ ابْنِ عَبَّاسٍ، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم لَمَّا بَعَثَ مُعَاذًا إِلَى الْيَمَنِ قَالَ ‏ \"‏ إِنَّكَ تَقْدَمُ عَلَى قَوْمٍ أَهْلِ كِتَابٍ فَلْيَكُنْ أَوَّلَ مَا تَدْعُوهُمْ إِلَيْهِ عِبَادَةُ اللَّهِ عَزَّ وَجَلَّ فَإِذَا عَرَفُوا اللَّهَ فَأَخْبِرْهُمْ أَنَّ اللَّهَ فَرَضَ عَلَيْهِمْ خَمْسَ صَلَوَاتٍ فِي يَوْمِهِمْ وَلَيْلَتِهِمْ فَإِذَا فَعَلُوا فَأَخْبِرْهُمْ أَنَّ اللَّهَ قَدْ فَرَضَ عَلَيْهِمْ زَكَاةً تُؤْخَذُ مِنْ أَغْنِيَائِهِمْ فَتُرَدُّ عَلَى فُقَرَائِهِمْ فَإِذَا أَطَاعُوا بِهَا فَخُذْ مِنْهُمْ وَتَوَقَّ كَرَائِمَ أَمْوَالِهِمْ ‏\"‏ ‏.‏",
+      "text_en": "It is narrated on the authority of Ibn 'Abbas that when the Messenger of Allah (ﷺ) sent Mu'adh towards Yemen (as governor) he said to him:Verily you would reach a community of the people of the Book, the very first thing to which you should call them is the worship of Allah, may His Glory be Magnificent, and when they become fully aware of Allah, instruct them that He has enjoined five prayers on them during the day and the night, and when they begin observing it, then instruct them that verily Allah has made Zakat obligatory for them which would be collected from the wealthy amongst them and distributed to their needy ones, and when they submit to it, then collect it from them and avoid (the temptation) of selecting the best (items) of their riches"
+    },
+    {
+      "collection": "muslim",
+      "hadith_number": "196",
+      "arabic_number": "55.01",
+      "book_number": "1",
+      "book_name": "The Book of Faith",
+      "text_arabic": "حَدَّثَنَا مُحَمَّدُ بْنُ عَبَّادٍ الْمَكِّيُّ، حَدَّثَنَا سُفْيَانُ، قَالَ قُلْتُ لِسُهَيْلٍ إِنَّ عَمْرًا حَدَّثَنَا عَنِ الْقَعْقَاعِ، عَنْ أَبِيكَ، قَالَ وَرَجَوْتُ أَنْ يُسْقِطَ، عَنِّي رَجُلاً قَالَ فَقَالَ سَمِعْتُهُ مِنَ الَّذِي سَمِعَهُ مِنْهُ أَبِي كَانَ صَدِيقًا لَهُ بِالشَّامِ ثُمَّ حَدَّثَنَا سُفْيَانُ عَنْ سُهَيْلٍ عَنْ عَطَاءِ بْنِ يَزِيدَ عَنْ تَمِيمٍ الدَّارِيِّ أَنَّ النَّبِيَّ صلى الله عليه وسلم قَالَ ‏\"‏ الدِّينُ النَّصِيحَةُ ‏\"‏ قُلْنَا لِمَنْ قَالَ ‏\"‏ لِلَّهِ وَلِكِتَابِهِ وَلِرَسُولِهِ وَلأَئِمَّةِ الْمُسْلِمِينَ وَعَامَّتِهِمْ ‏\"‏ ‏.‏",
+      "text_en": "It is narrated on the authority of Tamim ad-Dari that the Prophet (ﷺ) said:\"The Religion is sincerity.\" We said, \"To whom?\" He said \"To Allah, to His Book, To His Messenger, and to the leaders of the Muslims and their masses"
+    },
+    {
+      "collection": "muslim",
+      "hadith_number": "4927",
+      "arabic_number": "1907.01",
+      "book_number": "33",
+      "book_name": "The Book on Government",
+      "text_arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ مَسْلَمَةَ بْنِ قَعْنَبٍ، حَدَّثَنَا مَالِكٌ، عَنْ يَحْيَى بْنِ سَعِيدٍ، عَنْ مُحَمَّدِ، بْنِ إِبْرَاهِيمَ عَنْ عَلْقَمَةَ بْنِ وَقَّاصٍ، عَنْ عُمَرَ بْنِ الْخَطَّابِ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ إِنَّمَا الأَعْمَالُ بِالنِّيَّةِ وَإِنَّمَا لاِمْرِئٍ مَا نَوَى فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ فَهِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ وَمَنْ كَانَتْ هِجْرَتُهُ لِدُنْيَا يُصِيبُهَا أَوِ امْرَأَةٍ يَتَزَوَّجُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ ‏\"‏ ‏.‏",
+      "text_en": "It has been narrated on the authority of Umar b. al-Khattab that the Messenger of Allah (ﷺ) said:(The value of) an action depends on the intention behind it. A man will be rewarded only for what he intended. The emigration of one who emigrates for the sake of Allah and His Messenger (ﷺ) is for the sake of Allah and His Messenger (ﷺ) ; and the emigration of one who emigrates for gaining a worldly advantage or for marrying a woman is for what he has emigrated"
+    },
+    {
+      "collection": "muslim",
+      "hadith_number": "6541",
+      "arabic_number": "2564.01",
+      "book_number": "45",
+      "book_name": "The Book of Virtue, Enjoining Good Manners, and Joining of the Ties of Kinship",
+      "text_arabic": "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ مَسْلَمَةَ بْنِ قَعْنَبٍ، حَدَّثَنَا دَاوُدُ، - يَعْنِي ابْنَ قَيْسٍ - عَنْ أَبِي، سَعِيدٍ مَوْلَى عَامِرِ بْنِ كُرَيْزٍ عَنْ أَبِي هُرَيْرَةَ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏\"‏ لاَ تَحَاسَدُوا وَلاَ تَنَاجَشُوا وَلاَ تَبَاغَضُوا وَلاَ تَدَابَرُوا وَلاَ يَبِعْ بَعْضُكُمْ عَلَى بَيْعِ بَعْضٍ وَكُونُوا عِبَادَ اللَّهِ إِخْوَانًا ‏.‏ الْمُسْلِمُ أَخُو الْمُسْلِمِ لاَ يَظْلِمُهُ وَلاَ يَخْذُلُهُ وَلاَ يَحْقِرُهُ ‏.‏ التَّقْوَى هَا هُنَا ‏\"‏ ‏.‏ وَيُشِيرُ إِلَى صَدْرِهِ ثَلاَثَ مَرَّاتٍ ‏\"‏ بِحَسْبِ امْرِئٍ مِنَ الشَّرِّ أَنْ يَحْقِرَ أَخَاهُ الْمُسْلِمَ كُلُّ الْمُسْلِمِ عَلَى الْمُسْلِمِ حَرَامٌ دَمُهُ وَمَالُهُ وَعِرْضُهُ ‏\"‏ ‏.‏",
+      "text_en": "Abu Huraira reported Allah's Messenger (ﷺ) as saying:Don't nurse grudge and don't bid him out for raising the price and don't nurse aversion or enmity and don't enter into a transaction when the others have entered into that transaction and be as fellow-brothers and servants of Allah. A Muslim is the brother of a Muslim. He neither oppresses him nor humiliates him nor looks down upon him. The piety is here, (and while saying so) he pointed towards his chest thrice. It is a serious evil for a Muslim that he should look down upon his brother Muslim. All things of a Muslim are inviolable for his brother in faith: his blood, his wealth and his honour"
+    },
+    {
+      "collection": "muslim",
+      "hadith_number": "6853",
+      "arabic_number": "2699.01",
+      "book_number": "48",
+      "book_name": "The Book Pertaining to the Remembrance of Allah, Supplication, Repentance and Seeking Forgiveness ",
+      "text_arabic": "حَدَّثَنَا يَحْيَى بْنُ يَحْيَى التَّمِيمِيُّ، وَأَبُو بَكْرِ بْنُ أَبِي شَيْبَةَ وَمُحَمَّدُ بْنُ الْعَلاَءِ الْهَمْدَانِيُّ - وَاللَّفْظُ لِيَحْيَى - قَالَ يَحْيَى أَخْبَرَنَا وَقَالَ الآخَرَانِ، حَدَّثَنَا أَبُو مُعَاوِيَةَ، عَنِ الأَعْمَشِ، عَنْ أَبِي صَالِحٍ، عَنْ أَبِي هُرَيْرَةَ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ مَنْ نَفَّسَ عَنْ مُؤْمِنٍ كُرْبَةً مِنْ كُرَبِ الدُّنْيَا نَفَّسَ اللَّهُ عَنْهُ كُرْبَةً مِنْ كُرَبِ يَوْمِ الْقِيَامَةِ وَمَنْ يَسَّرَ عَلَى مُعْسِرٍ يَسَّرَ اللَّهُ عَلَيْهِ فِي الدُّنْيَا وَالآخِرَةِ وَمَنْ سَتَرَ مُسْلِمًا سَتَرَهُ اللَّهُ فِي الدُّنْيَا وَالآخِرَةِ وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ وَمَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ وَمَا اجْتَمَعَ قَوْمٌ فِي بَيْتٍ مِنْ بُيُوتِ اللَّهِ يَتْلُونَ كِتَابَ اللَّهِ وَيَتَدَارَسُونَهُ بَيْنَهُمْ إِلاَّ نَزَلَتْ عَلَيْهِمُ السَّكِينَةُ وَغَشِيَتْهُمُ الرَّحْمَةُ وَحَفَّتْهُمُ الْمَلاَئِكَةُ وَذَكَرَهُمُ اللَّهُ فِيمَنْ عِنْدَهُ وَمَنْ بَطَّأَ بِهِ عَمَلُهُ لَمْ يُسْرِعْ بِهِ نَسَبُهُ ‏\"‏ ‏.‏",
+      "text_en": "Abu Huraira reported Allah's Messenger (ﷺ) as saying:He who alleviates the suffering of a brother out of the sufferings of the world, Allah would alleviate his suffering from the sufferings of the Day of Resurrection, and he who finds relief for one who is hard-pressed, Allah would make things easy for him in the Hereafter, and he who conceals (the faults) of a Muslim, Allah would conceal his faults in the world and in the Hereafter. Allah is at the back of a servant so long as the servant is at the back of his brother, and he who treads the path in search of knowledge, Allah would make that path easy, leading to Paradise for him and those persons who assemble in the house among the houses of Allah (mosques) and recite the Book of Allah and they learn and teach the Qur'an (among themselves) there would descend upon them tranquility and mercy would cover them and the angels would surround them and Allah mentions them in the presence of those near Him, and he who is slow-paced in doing good deeds, his (high) lineage does not make him go ahead"
+    },
+    {
+      "collection": "muslim",
+      "hadith_number": "7500",
+      "arabic_number": "2999",
+      "book_number": "55",
+      "book_name": "The Book of Zuhd and Softening of Hearts ",
+      "text_arabic": "حَدَّثَنَا هَدَّابُ بْنُ خَالِدٍ الأَزْدِيُّ، وَشَيْبَانُ بْنُ فَرُّوخَ، جَمِيعًا عَنْ سُلَيْمَانَ بْنِ الْمُغِيرَةِ، - وَاللَّفْظُ لِشَيْبَانَ - حَدَّثَنَا سُلَيْمَانُ، حَدَّثَنَا ثَابِتٌ، عَنْ عَبْدِ الرَّحْمَنِ بْنِ أَبِي لَيْلَى، عَنْ صُهَيْبٍ، قَالَ قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم ‏ \"‏ عَجَبًا لأَمْرِ الْمُؤْمِنِ إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ وَلَيْسَ ذَاكَ لأَحَدٍ إِلاَّ لِلْمُؤْمِنِ إِنْ أَصَابَتْهُ سَرَّاءُ شَكَرَ فَكَانَ خَيْرًا لَهُ وَإِنْ أَصَابَتْهُ ضَرَّاءُ صَبَرَ فَكَانَ خَيْرًا لَهُ ‏\"‏ ‏.‏",
+      "text_en": "Suhaib reported that Allah's Messenger (ﷺ) said:Strange are the ways of a believer for there is good in every affair of his and this is not the case with anyone else except in the case of a believer for if he has an occasion to feel delight, he thanks (God), thus there is a good for him in it, and if he gets into trouble and shows resignation (and endures it patiently), there is a good for him in it"
+    }
+  ]
+}

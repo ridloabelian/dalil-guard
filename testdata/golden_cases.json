@@ -1,0 +1,318 @@
+{
+  "generated_at": "2026-12-02T19:43:50Z",
+  "cases": [
+    {
+      "id": "q01_exact_uthmani_ref",
+      "description": "Exact Uthmani ayah 2:275 paired with Indonesian QS ref",
+      "input": "Allah berfirman dalam QS. Al-Baqarah: 275: «ٱلَّذِينَ يَأْكُلُونَ ٱلرِّبَوٰا۟ لَا يَقُومُونَ إِلَّا كَمَا يَقُومُ ٱلَّذِى يَتَخَبَّطُهُ ٱلشَّيْطَـٰنُ مِنَ ٱلْمَسِّ ۚ ذَٰلِكَ بِأَنَّهُمْ قَالُوٓا۟ إِنَّمَا ٱلْبَيْعُ مِثْلُ ٱلرِّبَوٰا۟ ۗ وَأَحَلَّ ٱللَّهُ ٱلْبَيْعَ وَحَرَّمَ ٱلرِّبَوٰا۟ ۚ فَمَن جَآءَهُۥ مَوْعِظَةٌ مِّن رَّبِّهِۦ فَٱنتَهَىٰ فَلَهُۥ مَا سَلَفَ وَأَمْرُهُۥٓ إِلَى ٱللَّهِ ۖ وَمَنْ عَادَ فَأُو۟لَـٰٓئِكَ أَصْحَـٰبُ ٱلنَّارِ ۖ هُمْ فِيهَا خَـٰلِدُونَ»",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_EXACT",
+      "expected_canonical_uri": "quran:2:275"
+    },
+    {
+      "id": "q02_exact_ornate_brackets",
+      "description": "Exact Uthmani 1:1 in ornate Quran brackets",
+      "input": "Mulailah dengan ﴿بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ﴾ (Al-Fatihah: 1).",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_EXACT",
+      "expected_canonical_uri": "quran:1:1"
+    },
+    {
+      "id": "q03_exact_imlaei_ref",
+      "description": "Exact Imlaei 2:255 paired with Q 2:255",
+      "input": "See Q 2:255: \"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ\"",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_EXACT",
+      "expected_canonical_uri": "quran:2:255"
+    },
+    {
+      "id": "q04_exact_canonical_uri",
+      "description": "Exact Imlaei 112:1 with canonical URI",
+      "input": "Canonical reference quran:112:1 states: «قُلْ هُوَ اللَّهُ أَحَدٌ»",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_EXACT",
+      "expected_canonical_uri": "quran:112:1"
+    },
+    {
+      "id": "q05_normalized_unvowelled_2_275",
+      "description": "Unvowelled normalized 2:275 with QS. Al-Baqarah: 275",
+      "input": "Dalil QS. Al-Baqarah: 275: \"الذين ياكلون الربا لا يقومون الا كما يقوم الذي يتخبطه الشيطان من المس ذلك بانهم قالوا انما البيع مثل الربا واحل الله البيع وحرم الربا فمن جاءه موعظه من ربه فانتهي فله ما سلف وامره الي الله ومن عاد فاولئك اصحاب النار هم فيها خالدون\"",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_NORMALIZED",
+      "expected_canonical_uri": "quran:2:275"
+    },
+    {
+      "id": "q06_normalized_arabic_ref_eastern_digits",
+      "description": "Unvowelled 112:1 with Arabic surah ref and Eastern Arabic digit ١",
+      "input": "سورة الإخلاص آية ١: «قل هو الله احد»",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_NORMALIZED",
+      "expected_canonical_uri": "quran:112:1"
+    },
+    {
+      "id": "q07_normalized_49_13",
+      "description": "Unvowelled 49:13 with English Surah ref",
+      "input": "Surah Al-Hujurat 49:13 says \"يا ايها الناس انا خلقناكم من ذكر وانثي وجعلناكم شعوبا وقبائل لتعارفوا ان اكرمكم عند الله اتقاكم ان الله عليم خبير\"",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_NORMALIZED",
+      "expected_canonical_uri": "quran:49:13"
+    },
+    {
+      "id": "q08_unreferenced_exact_quote",
+      "description": "Unreferenced exact quote 94:5 detected via FTS5",
+      "input": "Sebagaimana firman-Nya: «فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا».",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_EXACT",
+      "expected_canonical_uri": "quran:94:5"
+    },
+    {
+      "id": "q09_unreferenced_normalized_quote",
+      "description": "Unreferenced normalized quote 2:286 detected via FTS5",
+      "input": "Ingatlah prinsip \"لا يكلف الله نفسا الا وسعها لها ما كسبت وعليها ما اكتسبت ربنا لا تؤاخذنا ان نسينا او اخطانا ربنا ولا تحمل علينا اصرا كما حملته علي الذين من قبلنا ربنا ولا تحملنا ما لا طاقه لنا به واعف عنا واغفر لنا وارحمنا انت مولانا فانصرنا علي القوم الكافرين\".",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_NORMALIZED",
+      "expected_canonical_uri": "quran:2:286"
+    },
+    {
+      "id": "q10_ref_only_valid",
+      "description": "Valid Quran reference without quoted Arabic text",
+      "input": "Pembahasan riba tercantum dalam QS. Al-Baqarah: 275.",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_EXACT",
+      "expected_canonical_uri": "quran:2:275"
+    },
+    {
+      "id": "q11_mutated_harakat_112_1_strict",
+      "description": "Mutated ending harakat on 112:1 detected under strict_harakat",
+      "input": "QS. Al-Ikhlas: 1: ﴿قُلْ هُوَ اللَّهُ أَحَدٍ﴾",
+      "strict_harakat": true,
+      "expected_passed": false,
+      "expected_status": "VERIFIED_NORMALIZED",
+      "expected_canonical_uri": "quran:112:1",
+      "expect_harakat_mismatch": true
+    },
+    {
+      "id": "q12_mutated_harakat_1_2_nonstrict",
+      "description": "Mutated fatha-\u003ekasra on 1:2 reports harakat mismatch while normalized",
+      "input": "QS. Al-Fatihah: 2: \"الْحِمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ\"",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_NORMALIZED",
+      "expected_canonical_uri": "quran:1:2",
+      "expect_harakat_mismatch": true
+    },
+    {
+      "id": "q13_partial_truncated_2_255_strict",
+      "description": "Truncated slice of 2:255 rejected when allow_partial=false",
+      "input": "QS. Al-Baqarah: 255: \"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ\"",
+      "expected_passed": false,
+      "expected_status": "PARTIAL_TRUNCATED",
+      "expected_canonical_uri": "quran:2:255"
+    },
+    {
+      "id": "q14_partial_truncated_2_275_allowed",
+      "description": "Truncated middle slice of 2:275 permitted when allow_partial=true",
+      "input": "quran:2:275 \"المس ذلك بانهم قالوا انما البيع\"",
+      "allow_partial": true,
+      "expected_passed": true,
+      "expected_status": "PARTIAL_TRUNCATED",
+      "expected_canonical_uri": "quran:2:275"
+    },
+    {
+      "id": "q15_partial_unreferenced_49_13",
+      "description": "Unreferenced truncated slice of 49:13 detected via FTS5",
+      "input": "Sebagaimana ungkapan \"من ذكر وانثي وجعلناكم شعوبا وقبائل\".",
+      "expected_passed": false,
+      "expected_status": "PARTIAL_TRUNCATED",
+      "expected_canonical_uri": "quran:49:13"
+    },
+    {
+      "id": "q16_altered_one_word_2_275",
+      "description": "Single-word substitution in 2:275 caught as hallucination",
+      "input": "QS. Al-Baqarah: 275: \"الذين ياكلون الربا لا يقومون الا كما يقوم الذي يتخبطه الشيطان من المس ذلك الكتاب قالوا انما البيع مثل الربا واحل الله البيع وحرم الربا فمن جاءه موعظه من ربه فانتهي فله ما سلف وامره الي الله ومن عاد فاولئك اصحاب النار هم فيها خالدون\"",
+      "expected_passed": false,
+      "expected_status": "NOT_FOUND_HALLUCINATION"
+    },
+    {
+      "id": "q17_altered_one_word_49_13",
+      "description": "Single-word substitution in 49:13 caught as hallucination",
+      "input": "QS. Al-Hujurat: 13: \"يا ايها الناس انا خلقناكم من ذكر وانثي وجعلناكم المكتب وقبائل لتعارفوا ان اكرمكم عند الله اتقاكم ان الله عليم خبير\"",
+      "expected_passed": false,
+      "expected_status": "NOT_FOUND_HALLUCINATION"
+    },
+    {
+      "id": "q18_merged_adjacent_ayahs_112",
+      "description": "Two adjacent ayahs merged into one quote cited as quran:112:1",
+      "input": "QS. Al-Ikhlas: 1: ﴿قُلْ هُوَ ٱللَّهُ أَحَدٌ ٱللَّهُ ٱلصَّمَدُ﴾",
+      "expected_passed": false,
+      "expected_status": "NOT_FOUND_HALLUCINATION"
+    },
+    {
+      "id": "q19_merged_adjacent_ayahs_94",
+      "description": "Merged 94:5 and 94:6 cited as quran:94:5",
+      "input": "quran:94:5 «فَإِنَّ مَعَ الْعُسْرِ يُسْرًا إِنَّ مَعَ الْعُسْرِ يُسْرًا»",
+      "expected_passed": false,
+      "expected_status": "NOT_FOUND_HALLUCINATION"
+    },
+    {
+      "id": "q20_ref_mismatch_wrong_surah",
+      "description": "Text of 112:1 misattributed to QS. Al-Baqarah: 275",
+      "input": "QS. Al-Baqarah: 275 berbunyi: «قُلْ هُوَ ٱللَّهُ أَحَدٌ»",
+      "expected_passed": false,
+      "expected_status": "REFERENCE_MISMATCH",
+      "expected_canonical_uri": "quran:112:1"
+    },
+    {
+      "id": "q21_ref_mismatch_wrong_ayah_same_surah",
+      "description": "Text of 2:255 misattributed to quran:2:275",
+      "input": "Q 2:275: \"الله لا اله الا هو الحي القيوم لا تاخذه سنه ولا نوم له ما في السماوات وما في الارض من ذا الذي يشفع عنده الا باذنه يعلم ما بين ايديهم وما خلفهم ولا يحيطون بشيء من علمه الا بما شاء وسع كرسيه السماوات والارض ولا يئوده حفظهما وهو العلي العظيم\"",
+      "expected_passed": false,
+      "expected_status": "REFERENCE_MISMATCH",
+      "expected_canonical_uri": "quran:2:255"
+    },
+    {
+      "id": "q22_ref_mismatch_49_13_cited_as_3_103",
+      "description": "Text of 49:13 misattributed to QS. Ali 'Imran: 103",
+      "input": "QS. Ali 'Imran: 103: \"يا ايها الناس انا خلقناكم من ذكر وانثي وجعلناكم شعوبا وقبائل لتعارفوا ان اكرمكم عند الله اتقاكم ان الله عليم خبير\"",
+      "expected_passed": false,
+      "expected_status": "REFERENCE_MISMATCH",
+      "expected_canonical_uri": "quran:49:13"
+    },
+    {
+      "id": "q23_nonexistent_ayah_in_fatihah",
+      "description": "Non-existent ayah 1:99",
+      "input": "Sebagaimana tercantum dalam QS. Al-Fatihah: 99.",
+      "expected_passed": false,
+      "expected_status": "NOT_FOUND_HALLUCINATION"
+    },
+    {
+      "id": "q24_nonexistent_ayah_in_ikhlas",
+      "description": "Non-existent ayah quran:112:10",
+      "input": "Lihat rujukan quran:112:10.",
+      "expected_passed": false,
+      "expected_status": "NOT_FOUND_HALLUCINATION"
+    },
+    {
+      "id": "q25_nonexistent_surah_115",
+      "description": "Non-existent surah number 115",
+      "input": "Rujukan fiktif quran:115:1.",
+      "expected_passed": false,
+      "expected_status": "NOT_FOUND_HALLUCINATION"
+    },
+    {
+      "id": "h26_bukhari_1_exact",
+      "description": "Valid Bukhari #1 with exact matan tail slice",
+      "input": "HR. Bukhari no. 1: «إِلَى امْرَأَةٍ يَنْكِحُهَا، فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ»",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_EXACT",
+      "expected_canonical_uri": "hadith:bukhari:1"
+    },
+    {
+      "id": "h27_bukhari_13_normalized",
+      "description": "Valid Bukhari #13 with unvowelled normalized matan",
+      "input": "Hadits Riwayat Bukhari nomor 13: \"لا يؤمن احدكم حتي يحب لاخيه ما يحب لنفسه ‏‏‏‏\"",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_NORMALIZED",
+      "expected_canonical_uri": "hadith:bukhari:13"
+    },
+    {
+      "id": "h28_bukhari_6018_ref_only",
+      "description": "Valid Bukhari #6018 ref-only",
+      "input": "Sabda Nabi dalam Sahih al-Bukhari 6018 tentang adab.",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_EXACT",
+      "expected_canonical_uri": "hadith:bukhari:6018"
+    },
+    {
+      "id": "h29_muslim_hadithnum_93_exact",
+      "description": "Valid Sahih Muslim #93 (via hadithnumber) exact matan slice",
+      "input": "Sahih Muslim 93: «‏\"‏ فَإِنَّهُ جِبْرِيلُ أَتَاكُمْ يُعَلِّمُكُمْ دِينَكُمْ ‏\"‏ ‏.‏»",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_EXACT",
+      "expected_canonical_uri": "hadith:muslim:93"
+    },
+    {
+      "id": "h30_muslim_arabicnum_8_normalized",
+      "description": "Valid Sahih Muslim #8 (via arabicnumber 8.01 -\u003e #93) normalized matan",
+      "input": "HR. Muslim no. 8: \"‏‏ فانه جبريل اتاكم يعلمكم دينكم ‏‏ ‏‏\"",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_NORMALIZED",
+      "expected_canonical_uri": "hadith:muslim:93"
+    },
+    {
+      "id": "h31_muslim_arabicnum_2999_exact",
+      "description": "Valid Sahih Muslim #2999 (via arabicnumber 2999 -\u003e #7500) exact matan",
+      "input": "صحيح مسلم رقم ٢٩٩٩: «أَصَابَتْهُ ضَرَّاءُ صَبَرَ فَكَانَ خَيْرًا لَهُ ‏\"‏ ‏.‏»",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_EXACT",
+      "expected_canonical_uri": "hadith:muslim:7500"
+    },
+    {
+      "id": "h32_muslim_2564_english",
+      "description": "Valid Sahih Muslim #2564 matched via English matan",
+      "input": "Sahih Muslim 2564: \"for his brother in faith: his blood, his wealth and his honour\"",
+      "expected_passed": true,
+      "expected_status": "VERIFIED_NORMALIZED",
+      "expected_canonical_uri": "hadith:muslim:6541"
+    },
+    {
+      "id": "h33_bukhari_wrong_number",
+      "description": "Bukhari #1 matan misattributed to HR. Bukhari no. 52",
+      "input": "HR. Bukhari no. 52: «إِلَى امْرَأَةٍ يَنْكِحُهَا، فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ»",
+      "expected_passed": false,
+      "expected_status": "REFERENCE_MISMATCH",
+      "expected_canonical_uri": "hadith:bukhari:1"
+    },
+    {
+      "id": "h34_cross_collection_mismatch",
+      "description": "Bukhari #6018 matan misattributed to Sahih Muslim 4927",
+      "input": "HR. Muslim no. 4927: \"كان يؤمن بالله واليوم الاخر فليقل خيرا او ليصمت ‏‏‏‏\"",
+      "expected_passed": false,
+      "expected_status": "REFERENCE_MISMATCH",
+      "expected_canonical_uri": "hadith:bukhari:6018"
+    },
+    {
+      "id": "h35_nonexistent_bukhari_number",
+      "description": "Non-existent Bukhari hadith number 99999",
+      "input": "Hadits ini diriwayatkan dalam HR. Bukhari no. 99999.",
+      "expected_passed": false,
+      "expected_status": "NOT_FOUND_HALLUCINATION"
+    },
+    {
+      "id": "h36_fabricated_plausible_hadith_quote",
+      "description": "Fabricated plausible Arabic proverb attributed to Bukhari #52",
+      "input": "HR. Bukhari no. 52: «الْعِلْمُ بِلَا عَمَلٍ كَالشَّجَرِ بِلَا ثَمَرٍ فِي الْمَدْرَسَةِ الْكَبِيرَةِ»",
+      "expected_passed": false,
+      "expected_status": "NOT_FOUND_HALLUCINATION"
+    },
+    {
+      "id": "q37_fabricated_pseudo_quranic_quote",
+      "description": "Fabricated non-scriptural Arabic prose in ornate Quran brackets",
+      "input": "QS. Al-Baqarah: 275: ﴿كَتَبَ الطُّلَّابُ دُرُوسَهُمْ فِي الدَّفْتَرِ الْجَدِيدِ صَبَاحَ الْيَوْمِ﴾",
+      "expected_passed": false,
+      "expected_status": "NOT_FOUND_HALLUCINATION"
+    },
+    {
+      "id": "u38_unloaded_hadith_collection_tirmidhi",
+      "description": "Tirmidhi citation when Tirmidhi corpus is not synced",
+      "input": "Sebagaimana riwayat HR. Tirmidhi no. 1987.",
+      "strict_unverifiable": true,
+      "expected_passed": false,
+      "expected_status": "UNVERIFIABLE_NO_CORPUS"
+    },
+    {
+      "id": "u39_shamela_without_turath_backend",
+      "description": "Shamela citation without TurathBackend connected",
+      "input": "Lihat penjelasan di shamela:9595:2:45.",
+      "expected_passed": true,
+      "expected_status": "UNVERIFIABLE_NO_CORPUS"
+    },
+    {
+      "id": "u40_fatwa_no_corpus",
+      "description": "Contemporary fatwa URI without fatwa corpus",
+      "input": "Keputusan tertera dalam fatwa:mui:14-2023.",
+      "strict_unverifiable": true,
+      "expected_passed": false,
+      "expected_status": "UNVERIFIABLE_NO_CORPUS"
+    }
+  ]
+}

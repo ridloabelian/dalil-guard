@@ -1,0 +1,309 @@
+package verify
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+
+	_ "modernc.org/sqlite"
+
+	"github.com/ridloabelian/dalil-guard/internal/corpus"
+)
+
+type goldenCase struct {
+	ID                    string `json:"id"`
+	Description           string `json:"description"`
+	Input                 string `json:"input"`
+	AllowPartial          bool   `json:"allow_partial"`
+	StrictHarakat         bool   `json:"strict_harakat"`
+	StrictUnverifiable    bool   `json:"strict_unverifiable"`
+	ExpectedPassed        bool   `json:"expected_passed"`
+	ExpectedStatus        Status `json:"expected_status"`
+	ExpectedCanonicalURI  string `json:"expected_canonical_uri"`
+	ExpectHarakatMismatch bool   `json:"expect_harakat_mismatch"`
+}
+
+type goldenSuite struct {
+	Cases []goldenCase `json:"cases"`
+}
+
+func openGoldenVerifier(t *testing.T, turath corpus.TurathBackend) *Verifier {
+	t.Helper()
+	ctx := context.Background()
+	store, err := corpus.Open(":memory:")
+	if err != nil {
+		t.Fatalf("Open memory store: %v", err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+
+	fixturePath := filepath.Join("..", "..", "testdata", "corpus_fixture.json")
+	if _, err := corpus.LoadFixtureIntoStore(ctx, store, fixturePath); err != nil {
+		t.Fatalf("LoadFixtureIntoStore: %v", err)
+	}
+	return New(store, turath)
+}
+
+func TestAdversarialGoldenSuite(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "testdata", "golden_cases.json"))
+	if err != nil {
+		t.Fatalf("read golden_cases.json: %v", err)
+	}
+	var suite goldenSuite
+	if err := json.Unmarshal(raw, &suite); err != nil {
+		t.Fatalf("parse golden_cases.json: %v", err)
+	}
+	if len(suite.Cases) < 30 {
+		t.Fatalf("expected >= 30 golden cases, got %d", len(suite.Cases))
+	}
+
+	v := openGoldenVerifier(t, nil)
+	ctx := context.Background()
+
+	for _, tc := range suite.Cases {
+		t.Run(tc.ID, func(t *testing.T) {
+			rep := v.VerifyText(ctx, tc.Input, Options{
+				AllowPartial:       tc.AllowPartial,
+				StrictHarakat:      tc.StrictHarakat,
+				StrictUnverifiable: tc.StrictUnverifiable,
+			})
+			if rep.ClaimCount == 0 {
+				t.Fatalf("expected at least 1 extracted claim for %q", tc.Input)
+			}
+			got := rep.Claims[0]
+			if got.Status != tc.ExpectedStatus {
+				t.Errorf("%s: status = %s, want %s (note=%q diff=%q uri=%q)",
+					tc.ID, got.Status, tc.ExpectedStatus, got.Note, got.Diff, got.CanonicalURI)
+			}
+			if rep.Passed != tc.ExpectedPassed {
+				t.Errorf("%s: passed = %v, want %v (status=%s summary=%+v)",
+					tc.ID, rep.Passed, tc.ExpectedPassed, got.Status, rep.Summary)
+			}
+			if tc.ExpectedCanonicalURI != "" && got.CanonicalURI != tc.ExpectedCanonicalURI {
+				t.Errorf("%s: canonical_uri = %q, want %q", tc.ID, got.CanonicalURI, tc.ExpectedCanonicalURI)
+			}
+			if tc.ExpectHarakatMismatch && len(got.HarakatMismatches) == 0 {
+				t.Errorf("%s: expected harakat mismatch to be detected", tc.ID)
+			}
+			if !tc.ExpectHarakatMismatch && len(got.HarakatMismatches) > 0 && tc.ExpectedStatus == StatusVerifiedNormalized {
+				t.Errorf("%s: unexpected harakat mismatch: %+v", tc.ID, got.HarakatMismatches)
+			}
+		})
+	}
+}
+
+func TestVerifyWithTurathBackend(t *testing.T) {
+	ctx := context.Background()
+	dbPath := filepath.Join(t.TempDir(), "shamela_bm25.db")
+	rawDB, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = rawDB.Exec(`
+		CREATE VIRTUAL TABLE chunks USING fts5(
+			text_norm, point_id UNINDEXED, book_id UNINDEXED, title UNINDEXED,
+			author UNINDEXED, page UNINDEXED, category_ar UNINDEXED, tokenize = 'unicode61'
+		);
+		INSERT INTO chunks (text_norm, point_id, book_id, title, author, page, category_ar)
+		VALUES ('شرح باب المعاملات الماليه والبيوع في الفقه', 'p1', '9595', 'مجموع الفتاوى', 'ابن تيمية', 'V02P045', 'الفتاوى');
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = rawDB.Close()
+
+	tb, err := corpus.OpenSQLiteTurath(ctx, dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tb.Close()
+
+	v := openGoldenVerifier(t, tb)
+
+	repOK := v.VerifyText(ctx, `Lihat shamela:9595:2:45: "المعاملات الماليه والبيوع في الفقه"`, Options{})
+	if !repOK.Passed || repOK.ClaimCount != 1 || repOK.Claims[0].Status != StatusVerifiedNormalized {
+		t.Fatalf("expected Turath VERIFIED_NORMALIZED, got %+v", repOK)
+	}
+
+	repMiss := v.VerifyText(ctx, `Lihat shamela:9595:9:99: "المعاملات الماليه والبيوع في الفقه"`, Options{})
+	if repMiss.Passed || repMiss.Claims[0].Status != StatusReferenceMismatch || repMiss.Claims[0].CanonicalURI != "shamela:9595:2:45" {
+		t.Fatalf("expected Turath REFERENCE_MISMATCH pointing to 9595:2:45, got %+v", repMiss)
+	}
+
+	// Also verify vowelled shamela-engine VERIFIED_EXACT.
+	engPath := filepath.Join(t.TempDir(), "shamela_engine.db")
+	engDB, err := sql.Open("sqlite", engPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = engDB.Exec(`
+		CREATE TABLE shamela_pages (
+			id INTEGER PRIMARY KEY, book_id TEXT NOT NULL, vol INTEGER NOT NULL,
+			page INTEGER NOT NULL, title TEXT, author TEXT, text TEXT, text_norm TEXT
+		);
+		CREATE VIRTUAL TABLE shamela_pages_fts USING fts5(page_row_id UNINDEXED, text_norm, tokenize = 'unicode61');
+		INSERT INTO shamela_pages (id, book_id, vol, page, title, author, text, text_norm)
+		VALUES (1, '700', 1, 12, 'الرسالة', 'الشافعي', 'دَرْسٌ فِي قَوَاعِدِ اللُّغَةِ الْعَرَبِيَّةِ', 'درس في قواعد اللغه العربيه');
+		INSERT INTO shamela_pages_fts (page_row_id, text_norm) VALUES (1, 'درس في قواعد اللغه العربيه');
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = engDB.Close()
+
+	tbEng, err := corpus.OpenSQLiteTurath(ctx, engPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tbEng.Close()
+	vEng := openGoldenVerifier(t, tbEng)
+	repExact := vEng.VerifyText(ctx, `Lihat shamela:700:1:12: "دَرْسٌ فِي قَوَاعِدِ اللُّغَةِ الْعَرَبِيَّةِ"`, Options{})
+	if !repExact.Passed || repExact.Claims[0].Status != StatusVerifiedExact {
+		t.Fatalf("expected Turath shamela-engine VERIFIED_EXACT, got %+v", repExact)
+	}
+}
+
+func TestLookupCanonicalURIAndDirectHelpers(t *testing.T) {
+	v := openGoldenVerifier(t, nil)
+	ctx := context.Background()
+
+	l1, err := v.LookupCanonicalURI(ctx, "quran:2:255")
+	if err != nil || !l1.Found || l1.TextArabic == "" {
+		t.Fatalf("LookupCanonicalURI quran:2:255 failed: %+v err=%v", l1, err)
+	}
+	l2, err := v.LookupCanonicalURI(ctx, "hadith:muslim:8")
+	if err != nil || !l2.Found || l2.TextArabic == "" {
+		t.Fatalf("LookupCanonicalURI hadith:muslim:8 failed: %+v err=%v", l2, err)
+	}
+	if _, err := v.LookupCanonicalURI(ctx, "bad-uri"); err == nil {
+		t.Fatalf("expected parse error for invalid URI")
+	}
+
+	l112, err := v.LookupCanonicalURI(ctx, "quran:112:1")
+	if err != nil || !l112.Found || l112.TextImlaei == "" {
+		t.Fatalf("LookupCanonicalURI quran:112:1 failed: %+v err=%v", l112, err)
+	}
+	res := v.VerifyQuranQuote(ctx, l112.TextImlaei, 112, 1, "")
+	if res.Status != StatusVerifiedExact || res.CanonicalURI != "quran:112:1" {
+		t.Fatalf("VerifyQuranQuote unexpected: %+v", res)
+	}
+
+	// Out-of-range or cross-scheme rawURI must NOT silently fall back to unreferenced verification.
+	badSurahRes := v.VerifyQuranQuote(ctx, l112.TextImlaei, 0, 0, "quran:115:1")
+	if badSurahRes.Status != StatusReferenceMismatch || badSurahRes.CanonicalURI != "quran:112:1" {
+		t.Fatalf("expected REFERENCE_MISMATCH for quran:115:1 with valid quote, got %+v", badSurahRes)
+	}
+	wrongKindRes := v.VerifyQuranQuote(ctx, l112.TextImlaei, 0, 0, "hadith:bukhari:1")
+	if wrongKindRes.Status != StatusReferenceMismatch || wrongKindRes.CanonicalURI != "quran:112:1" {
+		t.Fatalf("expected REFERENCE_MISMATCH for hadith URI in VerifyQuranQuote, got %+v", wrongKindRes)
+	}
+	emptyBadRef := v.VerifyQuranQuote(ctx, "", 0, 0, "quran:115:1")
+	if emptyBadRef.Status != StatusNotFoundHallucination {
+		t.Fatalf("expected NOT_FOUND_HALLUCINATION for empty quote + quran:115:1, got %+v", emptyBadRef)
+	}
+
+	// Load Bukhari test target dynamically from fixture instead of hardcoding a hadith number.
+	fxBytes, err := os.ReadFile(filepath.Join("..", "..", "testdata", "corpus_fixture.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fx corpus.FixtureCorpus
+	if err := json.Unmarshal(fxBytes, &fx); err != nil {
+		t.Fatal(err)
+	}
+	var targetNum string
+	for _, h := range fx.Hadiths {
+		if h.Collection == "bukhari" {
+			targetNum = h.HadithNumber
+			break
+		}
+	}
+	if targetNum == "" {
+		t.Fatal("missing bukhari hadith in fixture")
+	}
+	hRes := v.VerifyHadithCitation(ctx, "bukhari", targetNum, "")
+	if hRes.Status != StatusVerifiedExact || hRes.CanonicalURI != "hadith:bukhari:"+targetNum {
+		t.Fatalf("VerifyHadithCitation unexpected: %+v", hRes)
+	}
+}
+
+func BenchmarkVerifyText(b *testing.B) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "testdata", "golden_cases.json"))
+	if err != nil {
+		b.Fatal(err)
+	}
+	var suite goldenSuite
+	if err := json.Unmarshal(raw, &suite); err != nil {
+		b.Fatal(err)
+	}
+	store, err := corpus.Open(":memory:")
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := corpus.LoadFixtureIntoStore(context.Background(), store, filepath.Join("..", "..", "testdata", "corpus_fixture.json")); err != nil {
+		b.Fatal(err)
+	}
+	v := New(store, nil)
+	ctx := context.Background()
+	sample := suite.Cases[0].Input + "\n" + suite.Cases[25].Input
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = v.VerifyText(ctx, sample, Options{})
+	}
+}
+
+func BenchmarkVerifyQuranQuote(b *testing.B) {
+	store, err := corpus.Open(":memory:")
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer store.Close()
+	fx, err := corpus.LoadFixtureIntoStore(context.Background(), store, filepath.Join("..", "..", "testdata", "corpus_fixture.json"))
+	if err != nil {
+		b.Fatal(err)
+	}
+	var q string
+	for _, a := range fx.QuranAyahs {
+		if a.Surah == 2 && a.Ayah == 275 {
+			q = a.TextImlaei
+			break
+		}
+	}
+	v := New(store, nil)
+	ctx := context.Background()
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = v.VerifyQuranQuote(ctx, q, 2, 275, "")
+	}
+}
+
+func BenchmarkVerifyHadithCitation(b *testing.B) {
+	store, err := corpus.Open(":memory:")
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer store.Close()
+	fx, err := corpus.LoadFixtureIntoStore(context.Background(), store, filepath.Join("..", "..", "testdata", "corpus_fixture.json"))
+	if err != nil {
+		b.Fatal(err)
+	}
+	var hQuote string
+	for _, h := range fx.Hadiths {
+		if h.Collection == "bukhari" && h.HadithNumber == "1" {
+			hQuote = h.TextArabic
+			break
+		}
+	}
+	v := New(store, nil)
+	ctx := context.Background()
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = v.VerifyHadithCitation(ctx, "bukhari", "1", hQuote)
+	}
+}
