@@ -6,10 +6,12 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	_ "modernc.org/sqlite"
 
+	"github.com/ridloabelian/dalil-guard/internal/arabic"
 	"github.com/ridloabelian/dalil-guard/internal/corpus"
 )
 
@@ -327,6 +329,79 @@ func TestVerifyWithFatwaBackend(t *testing.T) {
 	repFake := v.VerifyText(ctx, "Rujukan fiktif fatwa:mui:999-2099.", Options{})
 	if repFake.Passed || repFake.Claims[0].Status != StatusNotFoundHallucination {
 		t.Fatalf("expected fatwa NOT_FOUND_HALLUCINATION, got %+v", repFake)
+	}
+}
+
+func TestVerifyQuranRangesAndShortHadithGuard(t *testing.T) {
+	ctx := context.Background()
+	v := openGoldenVerifier(t, nil)
+
+	// Load canonical ayahs 112:1..4, 94:5..6, and bukhari:1 dynamically from store (zero hand-typing).
+	var uth112, iml112 []string
+	for a := 1; a <= 4; a++ {
+		rec, err := v.Store().LookupQuran(ctx, 112, a)
+		if err != nil || rec == nil {
+			t.Fatalf("missing 112:%d in fixture store: %v", a, err)
+		}
+		uth112 = append(uth112, rec.TextUthmani)
+		iml112 = append(iml112, rec.TextImlaei)
+	}
+	a94_5, err := v.Store().LookupQuran(ctx, 94, 5)
+	if err != nil || a94_5 == nil {
+		t.Fatal(err)
+	}
+	a94_6, err := v.Store().LookupQuran(ctx, 94, 6)
+	if err != nil || a94_6 == nil {
+		t.Fatal(err)
+	}
+
+	// 1. Exact range match
+	repExact := v.VerifyText(ctx, "QS. Al-Ikhlas: 1-4: ﴿"+strings.Join(uth112, " ")+"﴾", Options{})
+	if !repExact.Passed || repExact.ClaimCount != 1 || repExact.Claims[0].Status != StatusVerifiedExact || repExact.Claims[0].CanonicalURI != "quran:112:1-4" {
+		t.Fatalf("expected range VERIFIED_EXACT quran:112:1-4, got %+v", repExact)
+	}
+
+	// 2. Normalized range match with inline verse numbers and stripped harakat
+	unvowelledWithNums := arabic.StripDiacritics(iml112[0]) + " (1) " +
+		arabic.StripDiacritics(iml112[1]) + " (2) " +
+		arabic.StripDiacritics(iml112[2]) + " (3) " +
+		arabic.StripDiacritics(iml112[3]) + " (4)"
+	repNorm := v.VerifyText(ctx, `Baca quran:112:1-4: "`+unvowelledWithNums+`"`, Options{})
+	if !repNorm.Passed || repNorm.Claims[0].Status != StatusVerifiedNormalized || repNorm.Claims[0].CanonicalURI != "quran:112:1-4" {
+		t.Fatalf("expected range VERIFIED_NORMALIZED quran:112:1-4, got %+v", repNorm)
+	}
+
+	// 3. Exact 94:5-6 range match
+	rep94 := v.VerifyText(ctx, "Q 94:5-6: «"+a94_5.TextUthmani+" "+a94_6.TextUthmani+"»", Options{})
+	if !rep94.Passed || rep94.Claims[0].Status != StatusVerifiedExact || rep94.Claims[0].CanonicalURI != "quran:94:5-6" {
+		t.Fatalf("expected quran:94:5-6 VERIFIED_EXACT, got %+v", rep94)
+	}
+
+	// 4. Invalid out-of-range end (112:1-9) fails as hallucination
+	repInvalid := v.VerifyText(ctx, "Lihat QS. Al-Ikhlas: 1-9.", Options{})
+	if repInvalid.Passed || repInvalid.Claims[0].Status != StatusNotFoundHallucination {
+		t.Fatalf("expected invalid range 112:1-9 NOT_FOUND_HALLUCINATION, got %+v", repInvalid)
+	}
+
+	// 5. LookupCanonicalURI supports range quran:112:1-4
+	lu, err := v.LookupCanonicalURI(ctx, "quran:112:1-4")
+	if err != nil || !lu.Found || lu.URI != "quran:112:1-4" || !strings.Contains(lu.TextArabic, uth112[3]) {
+		t.Fatalf("LookupCanonicalURI quran:112:1-4 failed: lu=%+v err=%v", lu, err)
+	}
+
+	// 6. Short 2-word diacritized fragment from Bukhari #1 must NOT falsely pass VERIFIED_EXACT
+	b1, err := v.Store().LookupHadith(ctx, "bukhari", "1")
+	if err != nil || len(b1) == 0 {
+		t.Fatalf("missing bukhari:1 in fixture: %v", err)
+	}
+	b1Words := strings.Fields(b1[0].TextArabic)
+	if len(b1Words) < 4 {
+		t.Fatalf("unexpected short bukhari:1 fixture text")
+	}
+	twoWordVowelled := strings.Join(b1Words[:2], " ")
+	shortRes := v.VerifyHadithCitation(ctx, "bukhari", "1", twoWordVowelled)
+	if shortRes.Status != StatusNotFoundHallucination {
+		t.Fatalf("expected 2-word diacritized fragment NOT_FOUND_HALLUCINATION, got %+v", shortRes)
 	}
 }
 

@@ -156,6 +156,32 @@ func (s *Store) LookupQuran(ctx context.Context, surah, ayah int) (*QuranAyah, e
 	return &q, nil
 }
 
+// LookupQuranRange fetches contiguous Quran ayahs [startAyah..endAyah] for surah ordered by ayah.
+func (s *Store) LookupQuranRange(ctx context.Context, surah, startAyah, endAyah int) ([]QuranAyah, error) {
+	if surah < 1 || surah > 114 || startAyah < 1 || endAyah < startAyah {
+		return nil, nil
+	}
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT uri, surah, ayah, text_uthmani, text_imlaei, text_norm_uthmani, text_norm_imlaei, sha256
+		FROM quran_ayahs
+		WHERE surah = ? AND ayah >= ? AND ayah <= ?
+		ORDER BY ayah ASC`, surah, startAyah, endAyah)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var out []QuranAyah
+	for rows.Next() {
+		var q QuranAyah
+		if err := rows.Scan(&q.URI, &q.Surah, &q.Ayah, &q.TextUthmani, &q.TextImlaei, &q.TextNormUthmani, &q.TextNormImlaei, &q.SHA256); err != nil {
+			return nil, err
+		}
+		out = append(out, q)
+	}
+	return out, rows.Err()
+}
+
 // SearchQuranFTS queries quran_fts using safe quoted tokens ranked by BM25.
 // If strict AND matching yields zero rows for multi-token input, it falls back
 // to an OR query so callers can identify altered/mismatched candidate ayahs.

@@ -62,3 +62,40 @@ func TestExtractEnglishHadithPairingAndOutOfRangeQuran(t *testing.T) {
 		t.Errorf("unexpected claim[1]: %+v", claims[1])
 	}
 }
+
+func TestExtractQuranRangesAndExpandedHadith(t *testing.T) {
+	input := `
+Baca QS. Al-Ikhlas: 1-4 dan Q 94:5-6 serta quran:112:1-4 dan (Al-Ikhlas: 1-4) dan سورة الإخلاص الآيات ١-٤.
+Hadis HR. Bukhari, no. 1 dan HR. Al-Bukhari (6018) serta HR. Abu Dawud no. 10.
+Lalu سنن ابي داود رقم ١ dan رواه الترمذي رقم ١٩٨٧ dan مسند أحمد رقم ١ dan موطأ مالك رقم ١.
+Juga Sunan ad-Darimi 12 dan Arbain Nawawi 1, sementara HR Departement 5 tetap diabaikan.
+`
+	claims := Extract(input)
+	wantURIs := []string{
+		"quran:112:1-4",
+		"quran:94:5-6",
+		"quran:112:1-4",
+		"quran:112:1-4",
+		"quran:112:1-4",
+		"hadith:bukhari:1",
+		"hadith:bukhari:6018",
+		"hadith:abudawud:10",
+		"hadith:abudawud:1",
+		"hadith:tirmidhi:1987",
+		"hadith:ahmad:1",
+		"hadith:malik:1",
+		"hadith:darimi:12",
+		"hadith:nawawi:1",
+	}
+	if len(claims) != len(wantURIs) {
+		for i, c := range claims {
+			t.Logf("claim[%d] = %+v", i, c)
+		}
+		t.Fatalf("expected %d claims, got %d", len(wantURIs), len(claims))
+	}
+	for i, w := range wantURIs {
+		if claims[i].ClaimedURI != w {
+			t.Errorf("claim[%d].ClaimedURI = %q, want %q (raw=%q)", i, claims[i].ClaimedURI, w, claims[i].RawText)
+		}
+	}
+}

@@ -30,6 +30,7 @@ type CanonicalURI struct {
 	Raw        string `json:"raw"`
 	Surah      int    `json:"surah,omitempty"`
 	Ayah       int    `json:"ayah,omitempty"`
+	AyahEnd    int    `json:"ayah_end,omitempty"`
 	Collection string `json:"collection,omitempty"`
 	Number     string `json:"number,omitempty"`
 	BookID     string `json:"book_id,omitempty"`
@@ -63,13 +64,30 @@ func Parse(raw string) (CanonicalURI, error) {
 	switch scheme {
 	case KindQuran:
 		if len(parts) != 3 {
-			return CanonicalURI{}, fmt.Errorf("invalid quran URI %q: expected quran:<surah>:<ayah>", raw)
+			return CanonicalURI{}, fmt.Errorf("invalid quran URI %q: expected quran:<surah>:<ayah>[-<end>]", raw)
 		}
 		surah, err := strconv.Atoi(strings.TrimSpace(parts[1]))
 		if err != nil || surah < 1 || surah > 114 {
 			return CanonicalURI{}, fmt.Errorf("invalid quran surah in %q: must be 1..114", raw)
 		}
-		ayah, err := strconv.Atoi(strings.TrimSpace(parts[2]))
+		ayahSpec := strings.TrimSpace(parts[2])
+		if sep := strings.IndexAny(ayahSpec, "-–"); sep >= 0 {
+			startStr := strings.TrimSpace(ayahSpec[:sep])
+			endStr := strings.TrimSpace(ayahSpec[sep+len(string([]rune(ayahSpec[sep:])[0])):])
+			ayah, err1 := strconv.Atoi(startStr)
+			ayahEnd, err2 := strconv.Atoi(endStr)
+			if err1 != nil || err2 != nil || ayah < 1 || ayahEnd <= ayah {
+				return CanonicalURI{}, fmt.Errorf("invalid quran ayah range in %q: expected <start>-<end> with 1 <= start < end", raw)
+			}
+			return CanonicalURI{
+				Kind:    KindQuran,
+				Raw:     raw,
+				Surah:   surah,
+				Ayah:    ayah,
+				AyahEnd: ayahEnd,
+			}, nil
+		}
+		ayah, err := strconv.Atoi(ayahSpec)
 		if err != nil || ayah < 1 {
 			return CanonicalURI{}, fmt.Errorf("invalid quran ayah in %q: must be >= 1", raw)
 		}
@@ -149,7 +167,7 @@ func Parse(raw string) (CanonicalURI, error) {
 func (u CanonicalURI) String() string {
 	switch u.Kind {
 	case KindQuran:
-		return fmt.Sprintf("quran:%d:%d", u.Surah, u.Ayah)
+		return FormatQuranRange(u.Surah, u.Ayah, u.AyahEnd)
 	case KindHadith:
 		return fmt.Sprintf("hadith:%s:%s", u.Collection, u.Number)
 	case KindShamela:
@@ -164,6 +182,14 @@ func (u CanonicalURI) String() string {
 // FormatQuran formats a canonical Quran URI.
 func FormatQuran(surah, ayah int) string {
 	return fmt.Sprintf("quran:%d:%d", surah, ayah)
+}
+
+// FormatQuranRange formats a canonical Quran single-ayah or range URI.
+func FormatQuranRange(surah, start, end int) string {
+	if end > 0 {
+		return fmt.Sprintf("quran:%d:%d-%d", surah, start, end)
+	}
+	return FormatQuran(surah, start)
 }
 
 // FormatHadith formats a canonical Hadith URI.
@@ -218,6 +244,8 @@ var collectionAliases = map[string]string{
 	"أبوداود":       "abudawud",
 	"سننأبيداود":    "abudawud",
 	"سننابيداود":    "abudawud",
+	"رواهابوداود":   "abudawud",
+	"رواهأبوداود":   "abudawud",
 
 	// Jami` at-Tirmidhi
 	"tirmidhi":      "tirmidhi",
@@ -229,13 +257,15 @@ var collectionAliases = map[string]string{
 	"الترمذي":       "tirmidhi",
 	"سننالترمذي":    "tirmidhi",
 	"جامعالترمذي":   "tirmidhi",
+	"رواهالترمذي":   "tirmidhi",
 
 	// Sunan an-Nasa'i
-	"nasai":      "nasai",
-	"annasai":    "nasai",
-	"sunannasai": "nasai",
-	"النسائي":    "nasai",
-	"سننالنسائي": "nasai",
+	"nasai":       "nasai",
+	"annasai":     "nasai",
+	"sunannasai":  "nasai",
+	"النسائي":     "nasai",
+	"سننالنسائي":  "nasai",
+	"رواهالنسائي": "nasai",
 
 	// Sunan Ibn Majah
 	"ibnmajah":      "ibnmajah",
@@ -244,6 +274,7 @@ var collectionAliases = map[string]string{
 	"ابنهاجه":       "ibnmajah",
 	"ابنماجه":       "ibnmajah",
 	"سننابنماجه":    "ibnmajah",
+	"رواهابنماجه":   "ibnmajah",
 
 	// Muwatta Malik
 	"malik":        "malik",
@@ -253,6 +284,7 @@ var collectionAliases = map[string]string{
 	"مالك":         "malik",
 	"موطأمالك":     "malik",
 	"موطامالك":     "malik",
+	"رواهمالك":     "malik",
 
 	// Musnad Ahmad
 	"ahmad":       "ahmad",
@@ -262,24 +294,36 @@ var collectionAliases = map[string]string{
 	"احمد":        "ahmad",
 	"مسندأحمد":    "ahmad",
 	"مسنداحمد":    "ahmad",
+	"رواهأحمد":    "ahmad",
+	"رواهاحمد":    "ahmad",
 
-	// Forty Hadith Nawawi / Qudsi
-	"nawawi":       "nawawi",
-	"nawawi40":     "nawawi",
-	"arbain":       "nawawi",
-	"arbainnawawi": "nawawi",
-	"الأربعين":     "nawawi",
-	"النووية":      "nawawi",
-	"الأربعون":     "nawawi",
-	"qudsi":        "qudsi",
-	"hadithqudsi":  "qudsi",
-	"القدسي":       "qudsi",
-	"الحديثالقدسي": "qudsi",
+	// Forty Hadith Nawawi / Qudsi / Dehlawi
+	"nawawi":            "nawawi",
+	"nawawi40":          "nawawi",
+	"arbain":            "nawawi",
+	"arbainnawawi":      "nawawi",
+	"arbainannawawi":    "nawawi",
+	"hadithnawawi":      "nawawi",
+	"haditsnawawi":      "nawawi",
+	"hadithannawawi":    "nawawi",
+	"haditsannawawi":    "nawawi",
+	"fortyhadithnawawi": "nawawi",
+	"الأربعين":          "nawawi",
+	"النووية":           "nawawi",
+	"الأربعون":          "nawawi",
+	"qudsi":             "qudsi",
+	"hadithqudsi":       "qudsi",
+	"القدسي":            "qudsi",
+	"الحديثالقدسي":      "qudsi",
+	"dehlawi":           "dehlawi",
 
 	// Sunan ad-Darimi
-	"darimi":   "darimi",
-	"addarimi": "darimi",
-	"الدارمي":  "darimi",
+	"darimi":        "darimi",
+	"addarimi":      "darimi",
+	"sunandarimi":   "darimi",
+	"sunanaddarimi": "darimi",
+	"الدارمي":       "darimi",
+	"سننالدارمي":    "darimi",
 }
 
 // NormalizeCollection maps multi-lingual Hadith collection names to canonical slugs.

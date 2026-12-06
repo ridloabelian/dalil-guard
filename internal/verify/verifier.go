@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -185,6 +187,41 @@ func (v *Verifier) LookupCanonicalURI(ctx context.Context, rawURI string) (*Look
 				Note:  "Quran corpus is not loaded; run dalil-guard sync",
 			}, nil
 		}
+		if u.AyahEnd > u.Ayah {
+			if u.AyahEnd-u.Ayah > 50 {
+				return &LookupResult{
+					Found: false,
+					URI:   u.String(),
+					Kind:  uri.KindQuran,
+					Note:  "Quran range exceeds maximum 50 ayahs",
+				}, nil
+			}
+			ayahs, err := v.store.LookupQuranRange(ctx, u.Surah, u.Ayah, u.AyahEnd)
+			if err != nil {
+				return nil, err
+			}
+			if len(ayahs) != u.AyahEnd-u.Ayah+1 {
+				return &LookupResult{
+					Found: false,
+					URI:   u.String(),
+					Kind:  uri.KindQuran,
+					Note:  "Surah/ayah range not found",
+				}, nil
+			}
+			canon := combineQuranRange(ayahs, u.String())
+			meta, _ := corpus.SurahMeta(u.Surah)
+			return &LookupResult{
+				Found:      true,
+				URI:        canon.URI,
+				Kind:       uri.KindQuran,
+				Title:      fmt.Sprintf("%s (%s) %d:%d-%d", meta.NameSimple, meta.NameArabic, u.Surah, u.Ayah, u.AyahEnd),
+				TextArabic: canon.TextUthmani,
+				TextImlaei: canon.TextImlaei,
+				Provenance: &Provenance{
+					Source: "local-sqlite-fts5",
+				},
+			}, nil
+		}
 		q, err := v.store.LookupQuran(ctx, u.Surah, u.Ayah)
 		if err != nil {
 			return nil, err
@@ -340,6 +377,10 @@ func (v *Verifier) verifyQuranClaim(ctx context.Context, c extract.Claim) ClaimR
 		return base
 	}
 
+	if c.AyahEnd > 0 {
+		return v.verifyQuranRangeClaim(ctx, c, base)
+	}
+
 	var canon *corpus.QuranAyah
 	if c.Surah >= 1 && c.Surah <= 114 && c.Ayah >= 1 {
 		var err error
@@ -449,6 +490,123 @@ func (v *Verifier) verifyQuranClaim(ctx context.Context, c extract.Claim) ClaimR
 	base.Diff = arabic.WordDiff(qNorm, canon.TextNormImlaei)
 	if base.Diff == "" {
 		base.Diff = "quote diverges from canonical ayah"
+	}
+	return base
+}
+
+func (v *Verifier) verifyQuranRangeClaim(ctx context.Context, c extract.Claim, base ClaimResult) ClaimResult {
+	validBounds := c.Surah >= 1 && c.Surah <= 114 && c.Ayah >= 1 && c.AyahEnd > c.Ayah && (c.AyahEnd-c.Ayah) <= 50
+	var ayahs []corpus.QuranAyah
+	if validBounds {
+		var err error
+		ayahs, err = v.store.LookupQuranRange(ctx, c.Surah, c.Ayah, c.AyahEnd)
+		if err != nil {
+			base.Status = StatusUnverifiableNoCorpus
+			base.TrustScore = 0.5
+			base.Note = err.Error()
+			return base
+		}
+	}
+
+	expectedCount := c.AyahEnd - c.Ayah + 1
+	if !validBounds || len(ayahs) != expectedCount {
+		if strings.TrimSpace(c.Quote) != "" {
+			if matched, matchStatus := v.findExactOrPartialQuranMatch(ctx, c.Quote); matched != nil {
+				base.Status = StatusReferenceMismatch
+				base.TrustScore = 0.25
+				base.CanonicalURI = matched.URI
+				base.MatchedText = matched.TextUthmani
+				base.Provenance = quranProvenance(matched)
+				base.Diff = fmt.Sprintf("claimed %s is invalid; quote matches %s (%s)", c.ClaimedURI, matched.URI, matchStatus)
+				return base
+			}
+		}
+		base.Status = StatusNotFoundHallucination
+		base.TrustScore = 0.0
+		base.Note = fmt.Sprintf("invalid or incomplete Quran range %s", c.ClaimedURI)
+		return base
+	}
+
+	canon := combineQuranRange(ayahs, uri.FormatQuranRange(c.Surah, c.Ayah, c.AyahEnd))
+	if strings.TrimSpace(c.Quote) == "" {
+		base.Status = StatusVerifiedExact
+		base.TrustScore = 1.0
+		base.CanonicalURI = canon.URI
+		base.MatchedText = canon.TextUthmani
+		base.Provenance = quranProvenance(&canon)
+		return base
+	}
+
+	if isExactQuranMatch(c.Quote, &canon) {
+		base.Status = StatusVerifiedExact
+		base.TrustScore = 1.0
+		base.CanonicalURI = canon.URI
+		base.MatchedText = bestQuranDisplayText(c.Quote, &canon)
+		base.Provenance = quranProvenance(&canon)
+		return base
+	}
+
+	qNorm := arabic.Normalize(c.Quote)
+	qNormStripped := stripRangeAyahNumbers(qNorm, c.Ayah, c.AyahEnd)
+	rawForCompare := c.Quote
+	if qNormStripped != qNorm {
+		rawForCompare = stripRangeAyahTokensRaw(c.Quote, c.Ayah, c.AyahEnd)
+	}
+	if isNormalizedQuranMatch(c.Quote, qNorm, &canon) ||
+		(qNormStripped != "" && qNormStripped != qNorm && isNormalizedQuranMatch(rawForCompare, qNormStripped, &canon)) {
+		mismatches := bestQuranHarakatMismatches(rawForCompare, &canon)
+		score := 0.95
+		if len(mismatches) > 0 {
+			score = math.Max(0.55, 0.90-0.10*float64(len(mismatches)))
+		}
+		base.Status = StatusVerifiedNormalized
+		base.TrustScore = round4(score)
+		base.CanonicalURI = canon.URI
+		base.MatchedText = bestQuranDisplayText(rawForCompare, &canon)
+		base.HarakatMismatches = mismatches
+		base.Provenance = quranProvenance(&canon)
+		if len(mismatches) > 0 {
+			base.Diff = fmt.Sprintf("%d harakat mismatch(es) detected", len(mismatches))
+		}
+		return base
+	}
+
+	if isPartialQuranMatch(qNormStripped, &canon, c.OrnateQuran) {
+		base.Status = StatusPartialTruncated
+		base.TrustScore = 0.70
+		base.CanonicalURI = canon.URI
+		base.MatchedText = canon.TextUthmani
+		base.Provenance = quranProvenance(&canon)
+		base.Diff = fmt.Sprintf("partial slice (%d of %d words)", len(arabic.Tokens(qNormStripped)), len(arabic.Tokens(canon.TextNormImlaei)))
+		return base
+	}
+
+	if other, matchStatus := v.findExactOrPartialQuranMatch(ctx, c.Quote); other != nil {
+		base.Status = StatusReferenceMismatch
+		base.TrustScore = 0.25
+		base.CanonicalURI = other.URI
+		base.MatchedText = other.TextUthmani
+		base.Provenance = quranProvenance(other)
+		base.Diff = fmt.Sprintf("claimed %s, actual text belongs to %s (%s)", canon.URI, other.URI, matchStatus)
+		return base
+	}
+	if otherH, _ := v.findExactHadithMatch(ctx, c.Quote); otherH != nil {
+		base.Status = StatusReferenceMismatch
+		base.TrustScore = 0.25
+		base.CanonicalURI = otherH.URI
+		base.MatchedText = otherH.TextArabic
+		base.Provenance = hadithProvenance(otherH)
+		base.Diff = fmt.Sprintf("claimed %s (Quran), actual text belongs to %s (Hadith)", canon.URI, otherH.URI)
+		return base
+	}
+
+	base.Status = StatusNotFoundHallucination
+	base.TrustScore = 0.0
+	base.MatchedText = canon.TextUthmani
+	base.Provenance = quranProvenance(&canon)
+	base.Diff = arabic.WordDiff(qNormStripped, canon.TextNormImlaei)
+	if base.Diff == "" {
+		base.Diff = "quote diverges from canonical ayah range"
 	}
 	return base
 }
@@ -1051,7 +1209,119 @@ func matchHadithExact(quote string, rec *corpus.HadithRecord) bool {
 		return false
 	}
 	cClean := arabic.StripWaqf(rec.TextArabic)
-	return strings.Contains(cClean, qClean)
+	qNorm := arabic.Normalize(quote)
+	qWords := arabic.Tokens(qNorm)
+	if len(qWords) == 0 {
+		return false
+	}
+	if qClean == cClean {
+		return true
+	}
+	if len(qWords) < 3 {
+		return false
+	}
+	return containsExactWordSlice(cClean, qClean)
+}
+
+func containsExactWordSlice(haystack, needle string) bool {
+	hTokens := splitExactArabicWords(haystack)
+	nTokens := splitExactArabicWords(needle)
+	if len(nTokens) == 0 || len(nTokens) > len(hTokens) {
+		return false
+	}
+	for i := 0; i <= len(hTokens)-len(nTokens); i++ {
+		match := true
+		for j := 0; j < len(nTokens); j++ {
+			if hTokens[i+j] != nTokens[j] {
+				match = false
+				break
+			}
+		}
+		if match {
+			return true
+		}
+	}
+	return false
+}
+
+func splitExactArabicWords(s string) []string {
+	fields := strings.Fields(s)
+	out := make([]string, 0, len(fields))
+	for _, f := range fields {
+		cleaned := strings.TrimFunc(f, func(r rune) bool {
+			return unicode.IsPunct(r) || unicode.IsSymbol(r)
+		})
+		if cleaned != "" {
+			out = append(out, cleaned)
+		}
+	}
+	return out
+}
+
+func combineQuranRange(ayahs []corpus.QuranAyah, rangeURI string) corpus.QuranAyah {
+	uth := make([]string, 0, len(ayahs))
+	iml := make([]string, 0, len(ayahs))
+	normU := make([]string, 0, len(ayahs))
+	normI := make([]string, 0, len(ayahs))
+	allHaveImlaei := true
+	for _, a := range ayahs {
+		uth = append(uth, a.TextUthmani)
+		if a.TextImlaei == "" {
+			allHaveImlaei = false
+		}
+		iml = append(iml, a.TextImlaei)
+		normU = append(normU, a.TextNormUthmani)
+		normI = append(normI, a.TextNormImlaei)
+	}
+	joinedIml := ""
+	if allHaveImlaei {
+		joinedIml = strings.Join(iml, " ")
+	}
+	return corpus.QuranAyah{
+		URI:             rangeURI,
+		Surah:           ayahs[0].Surah,
+		Ayah:            ayahs[0].Ayah,
+		TextUthmani:     strings.Join(uth, " "),
+		TextImlaei:      joinedIml,
+		TextNormUthmani: strings.Join(normU, " "),
+		TextNormImlaei:  strings.Join(normI, " "),
+	}
+}
+
+func stripRangeAyahNumbers(qNorm string, start, end int) string {
+	tokens := strings.Fields(qNorm)
+	kept := make([]string, 0, len(tokens))
+	for _, tok := range tokens {
+		if n, err := strconv.Atoi(tok); err == nil && n >= start && n <= end {
+			continue
+		}
+		kept = append(kept, tok)
+	}
+	return strings.Join(kept, " ")
+}
+
+var rangeMarkerRe = regexp.MustCompile(`[﴿\(\[]\s*([0-9\x{0660}-\x{0669}]+)\s*[﴾\)\]]`)
+
+func stripRangeAyahTokensRaw(raw string, start, end int) string {
+	cleaned := rangeMarkerRe.ReplaceAllStringFunc(raw, func(m string) string {
+		sub := rangeMarkerRe.FindStringSubmatch(m)
+		if len(sub) == 2 {
+			if n, err := strconv.Atoi(arabic.NormalizeDigits(sub[1])); err == nil && n >= start && n <= end {
+				return " "
+			}
+		}
+		return m
+	})
+	fields := strings.Fields(cleaned)
+	kept := make([]string, 0, len(fields))
+	for _, f := range fields {
+		normNum := arabic.NormalizeDigits(strings.Trim(f, "()[]{}﴿﴾.,،"))
+		if n, err := strconv.Atoi(normNum); err == nil && n >= start && n <= end {
+			continue
+		}
+		kept = append(kept, f)
+	}
+	return strings.Join(kept, " ")
 }
 
 func matchHadithNormalized(quote string, rec *corpus.HadithRecord) bool {

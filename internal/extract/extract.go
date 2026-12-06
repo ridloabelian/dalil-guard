@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/ridloabelian/dalil-guard/internal/arabic"
 	"github.com/ridloabelian/dalil-guard/internal/corpus"
@@ -22,6 +23,7 @@ type Claim struct {
 	ClaimedURI  string   `json:"claimed_uri,omitempty"`
 	Surah       int      `json:"surah,omitempty"`
 	Ayah        int      `json:"ayah,omitempty"`
+	AyahEnd     int      `json:"ayah_end,omitempty"`
 	Collection  string   `json:"collection,omitempty"`
 	Number      string   `json:"number,omitempty"`
 	BookID      string   `json:"book_id,omitempty"`
@@ -37,28 +39,28 @@ type Claim struct {
 
 var (
 	// 1. Canonical URI references (allowing out-of-range surah/ayah so verifier flags hallucination).
-	canonicalURIRe = regexp.MustCompile(`(?i)\b(quran|hadith|shamela|fatwa):([A-Za-z0-9_.\-]+):([0-9\x{0660}-\x{0669}A-Za-z0-9_-]+(?:\.[0-9\x{0660}-\x{0669}A-Za-z0-9_-]+)*)(?::([0-9\x{0660}-\x{0669}]+))?`)
+	canonicalURIRe = regexp.MustCompile(`(?i)\b(quran|hadith|shamela|fatwa):([A-Za-z0-9_.\-]+):([0-9\x{0660}-\x{0669}A-Za-z0-9_\x{2013}-]+(?:\.[0-9\x{0660}-\x{0669}A-Za-z0-9_-]+)*)(?::([0-9\x{0660}-\x{0669}]+))?`)
 
-	// 2. Numeric / shorthand Quran references: QS 2:275, Q.S. 2:275, Q 2:255, Quran 2:255
-	quranNumRe = regexp.MustCompile(`(?i)\b(?:Q\.?S\.?|QS|Q|Qur['’]?an|Al-Qur['’]?an)\s*[:.]?\s*([0-9\x{0660}-\x{0669}]{1,3})\s*[:\/]\s*([0-9\x{0660}-\x{0669}]{1,3})\b`)
+	// 2. Numeric / shorthand Quran references: QS 2:275, Q.S. 2:275, Q 2:255, QS 112:1-4
+	quranNumRe = regexp.MustCompile(`(?i)\b(?:Q\.?S\.?|QS|Q|Qur['’]?an|Al-Qur['’]?an)\s*[:.]?\s*([0-9\x{0660}-\x{0669}]{1,3})\s*[:\/]\s*([0-9\x{0660}-\x{0669}]{1,3})(?:\s*[-–]\s*([0-9\x{0660}-\x{0669}]{1,3}))?(?:\b|$|[^0-9\x{0660}-\x{0669}A-Za-z])`)
 
-	// 3. Named Surah references (Latin): QS. Al-Baqarah: 275, Surah Al-Hujurat 49:13, Surat Al-Ikhlas ayat 1
-	quranNamedRe = regexp.MustCompile(`(?i)\b(?:Q\.?S\.?|QS|Surah|Surat|Sura)\s+([A-Za-z][A-Za-z0-9'\-\s]{1,32}?)\s*(?:ayat|ayah|verse|v\.?|:|,)?\s*(?:([0-9\x{0660}-\x{0669}]{1,3})\s*:\s*)?([0-9\x{0660}-\x{0669}]{1,3})\b`)
+	// 3. Named Surah references (Latin): QS. Al-Baqarah: 275, Surah Al-Hujurat 49:13, QS. Al-Ikhlas: 1-4
+	quranNamedRe = regexp.MustCompile(`(?i)\b(?:Q\.?S\.?|QS|Surah|Surat|Sura)\s+([A-Za-z][A-Za-z0-9'\-\s]{1,32}?)\s*(?:ayat|ayah|verse|v\.?|:|,)?\s*(?:([0-9\x{0660}-\x{0669}]{1,3})\s*:\s*)?([0-9\x{0660}-\x{0669}]{1,3})(?:\s*[-–]\s*([0-9\x{0660}-\x{0669}]{1,3}))?(?:\b|$|[^0-9\x{0660}-\x{0669}A-Za-z])`)
 
-	// 4. Parenthesized/bracketed Surah:Ayah: (Al-Fatihah: 1), [الإخلاص: ١]
-	parenSurahRe = regexp.MustCompile(`[\(\[]\s*([^\d\(\)\[\]:\n]{2,32}?)\s*:\s*([0-9\x{0660}-\x{0669}]{1,3})\s*[\)\]]`)
+	// 4. Parenthesized/bracketed Surah:Ayah: (Al-Fatihah: 1), [الإخلاص: ١-٤]
+	parenSurahRe = regexp.MustCompile(`[\(\[]\s*([^\d\(\)\[\]:\n]{2,32}?)\s*:\s*([0-9\x{0660}-\x{0669}]{1,3})(?:\s*[-–]\s*([0-9\x{0660}-\x{0669}]{1,3}))?\s*[\)\]]`)
 
-	// 5. Explicit Arabic Surah reference: سورة الإخلاص آية ١ / سورة البقرة: ٢٧٥
-	arabicSurahRe = regexp.MustCompile(`سورة\s+([\p{Arabic}\s]{2,32}?)\s*(?:آية|اية|رقم|:)?\s*([0-9\x{0660}-\x{0669}]{1,3})(?:\b|$|[^\p{Arabic}0-9\x{0660}-\x{0669}])`)
+	// 5. Explicit Arabic Surah reference: سورة الإخلاص آية ١ / سورة الإخلاص الآيات ١-٤
+	arabicSurahRe = regexp.MustCompile(`سورة\s+([\p{Arabic}\s]{2,32}?)\s*(?:الآية|الآيات|آية|اية|آيات|ايات|رقم|:)?\s*([0-9\x{0660}-\x{0669}]{1,3})(?:\s*[-–]\s*([0-9\x{0660}-\x{0669}]{1,3}))?(?:\b|$|[^\p{Arabic}0-9\x{0660}-\x{0669}])`)
 
-	// 6. Prefixed Hadith refs: HR. Bukhari no. 1, Hadits Riwayat Muslim nomor 123
-	hadithPrefixRe = regexp.MustCompile(`(?i)\b(?:H\.?R\.?|HR|Hadits(?:\s+Riwayat)?|Hadith|Riwayat)\s+([A-Za-z][A-Za-z\s'\-]{1,28}?)\s*(?:no\.?|nomor|num\.?|number|hadith|#|:)?\s*([0-9\x{0660}-\x{0669}]+(?:\.[0-9\x{0660}-\x{0669}]+)?)\b`)
+	// 6. Prefixed Hadith refs: HR. Bukhari no. 1, HR. Bukhari, no. 1, HR. Al-Bukhari (6018)
+	hadithPrefixRe = regexp.MustCompile(`(?i)\b(?:H\.?R\.?|HR|Hadits(?:\s+Riwayat)?|Hadith|Riwayat)\s+([A-Za-z][A-Za-z\s'\-]{1,28}?)\s*(?:,\s*)?(?:\(\s*(?:no\.?|nomor|num\.?|number|hadith|#|:)?\s*([0-9\x{0660}-\x{0669}]+(?:\.[0-9\x{0660}-\x{0669}]+)?)\s*\)|(?:no\.?|nomor|num\.?|number|hadith|#|:)?\s*([0-9\x{0660}-\x{0669}]+(?:\.[0-9\x{0660}-\x{0669}]+)?)(?:\b|$|[^0-9\x{0660}-\x{0669}A-Za-z]))`)
 
-	// 7. Named collection Hadith refs: Sahih al-Bukhari 6018, Sahih Muslim 93
-	hadithNamedRe = regexp.MustCompile(`(?i)\b(Shahih(?:\s+al)?[\s\-]+Bukhari|Sahih(?:\s+al)?[\s\-]+Bukhari|Shahih\s+Muslim|Sahih\s+Muslim|Sunan\s+(?:Abu|Abi)\s+Dawud|Sunan\s+(?:Abu|Abi)\s+Daud|Jami['’]?\s+(?:at[\s\-]+)?Tirmidhi|Sunan\s+(?:at[\s\-]+)?Tirmidhi|Sunan\s+(?:an[\s\-]+)?Nasa['’]?i|Sunan\s+Ibn(?:u)?\s+Majah|Muwatta['’]?\s+Malik|Musnad\s+Ahmad)\s*(?:no\.?|nomor|number|hadith|#|:)?\s*([0-9\x{0660}-\x{0669}]+(?:\.[0-9\x{0660}-\x{0669}]+)?)\b`)
+	// 7. Named collection Hadith refs: Sahih al-Bukhari 6018, Sahih Muslim 93, Sunan ad-Darimi 12
+	hadithNamedRe = regexp.MustCompile(`(?i)\b(Shahih(?:\s+al)?[\s\-]+Bukhari|Sahih(?:\s+al)?[\s\-]+Bukhari|Shahih\s+Muslim|Sahih\s+Muslim|Sunan\s+(?:Abu|Abi)\s+Dawud|Sunan\s+(?:Abu|Abi)\s+Daud|Jami['’]?\s+(?:at[\s\-]+)?Tirmidhi|Sunan\s+(?:at[\s\-]+)?Tirmidhi|Sunan\s+(?:an[\s\-]+)?Nasa['’]?i|Sunan\s+Ibn(?:u)?\s+Majah|Sunan\s+(?:ad[\s\-]+)?Darimi|Muwatta['’]?\s+Malik|Musnad\s+Ahmad|Arba['’]?in\s+(?:an[\s\-]+)?Nawawi|Hadit[hs]\s+(?:an[\s\-]+)?Nawawi)\s*(?:,\s*)?(?:\(\s*(?:no\.?|nomor|num\.?|number|hadith|#|:)?\s*([0-9\x{0660}-\x{0669}]+(?:\.[0-9\x{0660}-\x{0669}]+)?)\s*\)|(?:no\.?|nomor|num\.?|number|hadith|#|:)?\s*([0-9\x{0660}-\x{0669}]+(?:\.[0-9\x{0660}-\x{0669}]+)?)(?:\b|$|[^0-9\x{0660}-\x{0669}A-Za-z]))`)
 
-	// 8. Arabic Hadith refs: صحيح البخاري رقم ١, صحيح مسلم رقم ٢٩٩٩, رواه مسلم رقم ١٢٣
-	arabicHadithRe = regexp.MustCompile(`(صحيح\s+البخاري|صحيح\s+مسلم|سنن\s+أبي\s+داود|سنن\s+الترمذي|سنن\s+النسائي|سنن\s+ابن\s+ماجه|رواه\s+البخاري|رواه\s+مسلم)\s*(?:رقم|برقم|حديث|:)?\s*([0-9\x{0660}-\x{0669}]+(?:\.[0-9\x{0660}-\x{0669}]+)?)(?:\b|$|[^\p{Arabic}0-9\x{0660}-\x{0669}])`)
+	// 8. Arabic Hadith refs: صحيح البخاري رقم ١, سنن أبي داود رقم ١, رواه الترمذي رقم ١٩٨٧
+	arabicHadithRe = regexp.MustCompile(`(صحيح\s+البخاري|صحيح\s+مسلم|سنن\s+[أا]بي\s+داود|سنن\s+الترمذي|جامع\s+الترمذي|سنن\s+النسائي|سنن\s+ابن\s+ماجه|سنن\s+الدارمي|موط[أا]\s+مالك|مسند\s+[أا]حمد|رواه\s+(?:البخاري|مسلم|(?:[أا]بو|[أا]بي)\s+داود|الترمذي|النسائي|ابن\s+ماجه|[أا]حمد|مالك))\s*(?:,\s*|،\s*)?(?:\(\s*(?:رقم|برقم|حديث|:)?\s*([0-9\x{0660}-\x{0669}]+(?:\.[0-9\x{0660}-\x{0669}]+)?)\s*\)|(?:رقم|برقم|حديث|:)?\s*([0-9\x{0660}-\x{0669}]+(?:\.[0-9\x{0660}-\x{0669}]+)?)(?:\b|$|[^\p{Arabic}0-9\x{0660}-\x{0669}]))`)
 
 	// Quoted block extractors
 	ornateRe     = regexp.MustCompile(`﴿([^﴾]+)﴾`)
@@ -195,16 +197,17 @@ func extractRefs(text string) []refMatch {
 		switch uri.Kind(scheme) {
 		case uri.KindQuran:
 			s, err1 := strconv.Atoi(p1)
-			a, err2 := strconv.Atoi(p2)
-			if err1 == nil && err2 == nil {
+			a, aEnd, ok := parseAyahOrRange(p2)
+			if err1 == nil && ok {
 				all = append(all, refMatch{
 					prio: 10,
 					claim: Claim{
 						Kind:       uri.KindQuran,
 						RawText:    raw,
-						ClaimedURI: fmt.Sprintf("quran:%d:%d", s, a),
+						ClaimedURI: uri.FormatQuranRange(s, a, aEnd),
 						Surah:      s,
 						Ayah:       a,
+						AyahEnd:    aEnd,
 						Start:      m[0],
 						End:        m[1],
 					},
@@ -265,20 +268,30 @@ func extractRefs(text string) []refMatch {
 	for _, m := range quranNumRe.FindAllStringSubmatchIndex(text, -1) {
 		s, err1 := strconv.Atoi(arabic.NormalizeDigits(text[m[2]:m[3]]))
 		a, err2 := strconv.Atoi(arabic.NormalizeDigits(text[m[4]:m[5]]))
-		if err1 == nil && err2 == nil {
-			all = append(all, refMatch{
-				prio: 8,
-				claim: Claim{
-					Kind:       uri.KindQuran,
-					RawText:    text[m[0]:m[1]],
-					ClaimedURI: uri.FormatQuran(s, a),
-					Surah:      s,
-					Ayah:       a,
-					Start:      m[0],
-					End:        m[1],
-				},
-			})
+		if err1 != nil || err2 != nil {
+			continue
 		}
+		ayahEnd := 0
+		end := m[5]
+		if m[6] >= 0 && m[7] >= 0 {
+			if eVal, err := strconv.Atoi(arabic.NormalizeDigits(text[m[6]:m[7]])); err == nil {
+				ayahEnd = eVal
+				end = m[7]
+			}
+		}
+		all = append(all, refMatch{
+			prio: 8,
+			claim: Claim{
+				Kind:       uri.KindQuran,
+				RawText:    text[m[0]:end],
+				ClaimedURI: uri.FormatQuranRange(s, a, ayahEnd),
+				Surah:      s,
+				Ayah:       a,
+				AyahEnd:    ayahEnd,
+				Start:      m[0],
+				End:        end,
+			},
+		})
 	}
 
 	// 3. Named Surah refs (Latin, priority 7)
@@ -292,6 +305,14 @@ func extractRefs(text string) []refMatch {
 		if err != nil {
 			continue
 		}
+		ayahEnd := 0
+		end := m[7]
+		if m[8] >= 0 && m[9] >= 0 {
+			if eVal, err := strconv.Atoi(arabic.NormalizeDigits(text[m[8]:m[9]])); err == nil {
+				ayahEnd = eVal
+				end = m[9]
+			}
+		}
 		surah, ok := corpus.ResolveSurahName(name)
 		if !ok {
 			if explicitSurah > 0 {
@@ -304,12 +325,13 @@ func extractRefs(text string) []refMatch {
 			prio: 7,
 			claim: Claim{
 				Kind:       uri.KindQuran,
-				RawText:    text[m[0]:m[1]],
-				ClaimedURI: uri.FormatQuran(surah, ayah),
+				RawText:    text[m[0]:end],
+				ClaimedURI: uri.FormatQuranRange(surah, ayah, ayahEnd),
 				Surah:      surah,
 				Ayah:       ayah,
+				AyahEnd:    ayahEnd,
 				Start:      m[0],
-				End:        m[1],
+				End:        end,
 			},
 		})
 	}
@@ -321,6 +343,10 @@ func extractRefs(text string) []refMatch {
 		if err != nil {
 			continue
 		}
+		ayahEnd := 0
+		if m[6] >= 0 && m[7] >= 0 {
+			ayahEnd, _ = strconv.Atoi(arabic.NormalizeDigits(text[m[6]:m[7]]))
+		}
 		surah, ok := corpus.ResolveSurahName(name)
 		if !ok {
 			continue
@@ -330,9 +356,10 @@ func extractRefs(text string) []refMatch {
 			claim: Claim{
 				Kind:       uri.KindQuran,
 				RawText:    text[m[0]:m[1]],
-				ClaimedURI: uri.FormatQuran(surah, ayah),
+				ClaimedURI: uri.FormatQuranRange(surah, ayah, ayahEnd),
 				Surah:      surah,
 				Ayah:       ayah,
+				AyahEnd:    ayahEnd,
 				Start:      m[0],
 				End:        m[1],
 			},
@@ -346,19 +373,27 @@ func extractRefs(text string) []refMatch {
 		if err != nil {
 			continue
 		}
+		ayahEnd := 0
+		end := m[5]
+		if m[6] >= 0 && m[7] >= 0 {
+			if eVal, err := strconv.Atoi(arabic.NormalizeDigits(text[m[6]:m[7]])); err == nil {
+				ayahEnd = eVal
+				end = m[7]
+			}
+		}
 		surah, ok := corpus.ResolveSurahName(name)
 		if !ok {
 			continue
 		}
-		end := m[5]
 		all = append(all, refMatch{
 			prio: 7,
 			claim: Claim{
 				Kind:       uri.KindQuran,
 				RawText:    text[m[0]:end],
-				ClaimedURI: uri.FormatQuran(surah, ayah),
+				ClaimedURI: uri.FormatQuranRange(surah, ayah, ayahEnd),
 				Surah:      surah,
 				Ayah:       ayah,
+				AyahEnd:    ayahEnd,
 				Start:      m[0],
 				End:        end,
 			},
@@ -372,17 +407,20 @@ func extractRefs(text string) []refMatch {
 			continue
 		}
 		col := uri.NormalizeCollection(rawCol)
-		num := arabic.NormalizeDigits(text[m[4]:m[5]])
+		num, end := extractHadithNumAndEnd(text, m)
+		if num == "" {
+			continue
+		}
 		all = append(all, refMatch{
 			prio: 8,
 			claim: Claim{
 				Kind:       uri.KindHadith,
-				RawText:    text[m[0]:m[1]],
+				RawText:    text[m[0]:end],
 				ClaimedURI: uri.FormatHadith(col, num),
 				Collection: col,
 				Number:     num,
 				Start:      m[0],
-				End:        m[1],
+				End:        end,
 			},
 		})
 	}
@@ -394,17 +432,20 @@ func extractRefs(text string) []refMatch {
 		if col == "" {
 			continue
 		}
-		num := arabic.NormalizeDigits(text[m[4]:m[5]])
+		num, end := extractHadithNumAndEnd(text, m)
+		if num == "" {
+			continue
+		}
 		all = append(all, refMatch{
 			prio: 7,
 			claim: Claim{
 				Kind:       uri.KindHadith,
-				RawText:    text[m[0]:m[1]],
+				RawText:    text[m[0]:end],
 				ClaimedURI: uri.FormatHadith(col, num),
 				Collection: col,
 				Number:     num,
 				Start:      m[0],
-				End:        m[1],
+				End:        end,
 			},
 		})
 	}
@@ -416,8 +457,10 @@ func extractRefs(text string) []refMatch {
 		if col == "" {
 			continue
 		}
-		num := arabic.NormalizeDigits(text[m[4]:m[5]])
-		end := m[5]
+		num, end := extractHadithNumAndEnd(text, m)
+		if num == "" {
+			continue
+		}
 		all = append(all, refMatch{
 			prio: 7,
 			claim: Claim{
@@ -567,4 +610,31 @@ func hasBreakAfterQuote(gap string) bool {
 		return true
 	}
 	return strings.ContainsAny(gap, ".!?؟")
+}
+
+func parseAyahOrRange(spec string) (start, end int, ok bool) {
+	if idx := strings.IndexAny(spec, "-–"); idx >= 0 {
+		_, sz := utf8.DecodeRuneInString(spec[idx:])
+		a, err1 := strconv.Atoi(strings.TrimSpace(spec[:idx]))
+		e, err2 := strconv.Atoi(strings.TrimSpace(spec[idx+sz:]))
+		if err1 != nil || err2 != nil {
+			return 0, 0, false
+		}
+		return a, e, true
+	}
+	a, err := strconv.Atoi(strings.TrimSpace(spec))
+	if err != nil {
+		return 0, 0, false
+	}
+	return a, 0, true
+}
+
+func extractHadithNumAndEnd(text string, m []int) (string, int) {
+	if m[4] >= 0 && m[5] >= 0 {
+		return arabic.NormalizeDigits(text[m[4]:m[5]]), m[1]
+	}
+	if m[6] >= 0 && m[7] >= 0 {
+		return arabic.NormalizeDigits(text[m[6]:m[7]]), m[7]
+	}
+	return "", 0
 }

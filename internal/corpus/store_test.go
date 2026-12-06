@@ -63,6 +63,18 @@ func TestStoreQuranHadithAndFTS(t *testing.T) {
 		t.Fatalf("Stats unexpected: %+v err=%v", st, err)
 	}
 
+	if err := PopulateStoreFromFixture(ctx, store, &FixtureCorpus{
+		QuranAyahs: []FixtureAyah{
+			{Surah: 1, Ayah: 2, TextUthmani: "دَرْسٌ ثَانٍ", TextImlaei: "دَرْسٌ ثَانٍ", SHA256: "h2"},
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	qRange, err := store.LookupQuranRange(ctx, 1, 1, 2)
+	if err != nil || len(qRange) != 2 || qRange[0].Ayah != 1 || qRange[1].Ayah != 2 {
+		t.Fatalf("LookupQuranRange failed: range=%+v err=%v", qRange, err)
+	}
+
 	// Long query (>20 tokens) must NOT truncate trailing tokens.
 	longHadith := &FixtureCorpus{
 		Hadiths: []FixtureHadith{
