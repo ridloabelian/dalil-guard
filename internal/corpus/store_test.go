@@ -195,6 +195,70 @@ func TestSQLiteTurathBothSchemas(t *testing.T) {
 	if err != nil || len(sr2) != 1 {
 		t.Fatalf("engine Search unexpected: sr2=%+v err=%v", sr2, err)
 	}
+
+	// 3. Native shamela-engine relational+FTS5 schema (`books` + `pages` + `pages_fts`)
+	nativePath := filepath.Join(t.TempDir(), "shamela_native.db")
+	db3, err := sql.Open("sqlite", nativePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db3.Exec(`
+		CREATE TABLE books (
+			book_id INTEGER PRIMARY KEY,
+			shamela_id INTEGER,
+			title_ar TEXT NOT NULL,
+			title_norm TEXT NOT NULL,
+			category_name_ar TEXT,
+			main_author_name_ar TEXT
+		);
+		CREATE TABLE pages (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			book_id INTEGER NOT NULL,
+			vol INTEGER NOT NULL DEFAULT 1,
+			page_num INTEGER NOT NULL DEFAULT 1,
+			sequence_num INTEGER NOT NULL DEFAULT 1,
+			body TEXT NOT NULL,
+			text_norm TEXT NOT NULL,
+			text_stemmed TEXT NOT NULL
+		);
+		CREATE VIRTUAL TABLE pages_fts USING fts5(
+			text_norm,
+			text_stemmed,
+			content='pages',
+			content_rowid='id',
+			tokenize='unicode61'
+		);
+		INSERT INTO books (book_id, shamela_id, title_ar, title_norm, category_name_ar, main_author_name_ar)
+		VALUES (1446, 1655, 'المجموع شرح المهذب', 'المجموع شرح المهذب', 'الفقه الشافعي', 'النووي');
+		INSERT INTO pages (id, book_id, vol, page_num, sequence_num, body, text_norm, text_stemmed)
+		VALUES (1, 1446, 2, 143, 1, 'كِتَابٌ جَدِيدٌ فِي الْمَكْتَبَةِ الْكَبِيرَةِ', 'كتاب جديد في المكتبه الكبيره', 'كتاب جديد في مكتبه كبيره');
+		INSERT INTO pages_fts (rowid, text_norm, text_stemmed)
+		VALUES (1, 'كتاب جديد في المكتبه الكبيره', 'كتاب جديد في مكتبه كبيره');
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = db3.Close()
+
+	b3, err := OpenSQLiteTurath(ctx, nativePath)
+	if err != nil {
+		t.Fatalf("OpenSQLiteTurath native: %v", err)
+	}
+	defer b3.Close()
+	if b3.Name() != "sqlite:shamela-engine" {
+		t.Fatalf("unexpected native backend name: %s", b3.Name())
+	}
+	// Lookup by primary book_id and by shamela_id alias
+	for _, bid := range []string{"1446", "1655"} {
+		p3, err := b3.Lookup(ctx, bid, 2, 143)
+		if err != nil || p3 == nil || p3.URI != "shamela:1446:2:143" || p3.Author != "النووي" {
+			t.Fatalf("native Lookup(%q) unexpected: p3=%+v err=%v", bid, p3, err)
+		}
+	}
+	sr3, err := b3.Search(ctx, "كتاب جديد في المكتبه", 3)
+	if err != nil || len(sr3) != 1 || sr3[0].URI != "shamela:1446:2:143" {
+		t.Fatalf("native Search unexpected: sr3=%+v err=%v", sr3, err)
+	}
 }
 
 func TestHTTPTurathBackend(t *testing.T) {
@@ -232,5 +296,79 @@ func TestHTTPTurathBackend(t *testing.T) {
 	res, err := b.Search(ctx, "اصل الفقه", 3)
 	if err != nil || len(res) != 1 {
 		t.Fatalf("HTTP Search failed: res=%+v err=%v", res, err)
+	}
+}
+
+func TestHTTPTurathShamelaEngineREST(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /v1/books/{book_id}/pages/{page}", func(w http.ResponseWriter, r *http.Request) {
+		if r.PathValue("book_id") == "1446" && r.PathValue("page") == "143" && r.URL.Query().Get("vol") == "2" {
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"canonical_uri": "shamela:1446:2:143",
+				"page": map[string]any{
+					"canonical_uri": "shamela:1446:2:143",
+					"book_id":       1446,
+					"title":         "المجموع",
+					"author":        "النووي",
+					"vol":           2,
+					"page":          143,
+					"body":          "كِتَابٌ جَدِيدٌ فِي الْمَكْتَبَةِ الْكَبِيرَةِ",
+				},
+			})
+			return
+		}
+		http.NotFound(w, r)
+	})
+	mux.HandleFunc("GET /v1/search", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("q") == "" {
+			http.Error(w, "missing q", http.StatusBadRequest)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"hits": []map[string]any{
+				{
+					"canonical_uri": "quran:1:1",
+					"kind":          "quran",
+					"book_id":       0,
+					"snippet":       "skip quran hit",
+				},
+				{
+					"canonical_uri": "shamela:1446:2:143",
+					"kind":          "book_page",
+					"book_id":       1446,
+					"title":         "المجموع",
+					"author":        "النووي",
+					"category":      "الفقه الشافعي",
+					"vol":           2,
+					"page":          143,
+					"snippet":       "...<mark>كِتَابٌ</mark> <mark>جَدِيدٌ</mark>...",
+				},
+			},
+		})
+	})
+
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+
+	b, err := NewHTTPTurathBackend(srv.URL, srv.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+
+	p, err := b.Lookup(ctx, "1446", 2, 143)
+	if err != nil || p == nil || p.URI != "shamela:1446:2:143" || !strings.Contains(p.TextNorm, "المكتبه الكبيره") {
+		t.Fatalf("shamela-engine REST Lookup failed: p=%+v err=%v", p, err)
+	}
+
+	miss, err := b.Lookup(ctx, "9999", 1, 1)
+	if err != nil || miss != nil {
+		t.Fatalf("expected (nil, nil) on missing page, got miss=%+v err=%v", miss, err)
+	}
+
+	// Query longer than snippet should trigger full-page fetch via Lookup and skip quran hits.
+	hits, err := b.Search(ctx, "كتاب جديد في المكتبه الكبيره", 5)
+	if err != nil || len(hits) != 1 || hits[0].URI != "shamela:1446:2:143" || !strings.Contains(hits[0].TextNorm, "المكتبه الكبيره") {
+		t.Fatalf("shamela-engine REST Search failed: hits=%+v err=%v", hits, err)
 	}
 }

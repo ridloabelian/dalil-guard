@@ -163,6 +163,57 @@ func TestVerifyWithTurathBackend(t *testing.T) {
 	if !repExact.Passed || repExact.Claims[0].Status != StatusVerifiedExact {
 		t.Fatalf("expected Turath shamela-engine VERIFIED_EXACT, got %+v", repExact)
 	}
+
+	// Verify native shamela-engine relational+FTS5 schema (books + pages + pages_fts).
+	nativePath := filepath.Join(t.TempDir(), "shamela_native.db")
+	nativeDB, err := sql.Open("sqlite", nativePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = nativeDB.Exec(`
+		CREATE TABLE books (
+			book_id INTEGER PRIMARY KEY, shamela_id INTEGER, title_ar TEXT NOT NULL,
+			title_norm TEXT NOT NULL, category_name_ar TEXT, main_author_name_ar TEXT
+		);
+		CREATE TABLE pages (
+			id INTEGER PRIMARY KEY AUTOINCREMENT, book_id INTEGER NOT NULL, vol INTEGER NOT NULL,
+			page_num INTEGER NOT NULL, sequence_num INTEGER NOT NULL, body TEXT NOT NULL,
+			text_norm TEXT NOT NULL, text_stemmed TEXT NOT NULL
+		);
+		CREATE VIRTUAL TABLE pages_fts USING fts5(
+			text_norm, text_stemmed, content='pages', content_rowid='id', tokenize='unicode61'
+		);
+		INSERT INTO books (book_id, shamela_id, title_ar, title_norm, category_name_ar, main_author_name_ar)
+		VALUES (1446, 1655, 'المجموع', 'المجموع', 'الفقه الشافعي', 'النووي');
+		INSERT INTO pages (id, book_id, vol, page_num, sequence_num, body, text_norm, text_stemmed)
+		VALUES (1, 1446, 2, 143, 1, 'كِتَابٌ جَدِيدٌ فِي الْمَكْتَبَةِ الْكَبِيرَةِ', 'كتاب جديد في المكتبه الكبيره', 'كتاب جديد في مكتبه كبيره');
+		INSERT INTO pages_fts (rowid, text_norm, text_stemmed)
+		VALUES (1, 'كتاب جديد في المكتبه الكبيره', 'كتاب جديد في مكتبه كبيره');
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = nativeDB.Close()
+
+	tbNative, err := corpus.OpenSQLiteTurath(ctx, nativePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tbNative.Close()
+	vNative := openGoldenVerifier(t, tbNative)
+
+	repNativeExact := vNative.VerifyText(ctx, `Lihat shamela:1446:2:143: "كِتَابٌ جَدِيدٌ فِي الْمَكْتَبَةِ"`, Options{})
+	if !repNativeExact.Passed || repNativeExact.Claims[0].Status != StatusVerifiedExact {
+		t.Fatalf("expected native shamela-engine VERIFIED_EXACT, got %+v", repNativeExact)
+	}
+	repNativeNorm := vNative.VerifyText(ctx, `Lihat shamela:1655:2:143: "كتاب جديد في المكتبه"`, Options{})
+	if !repNativeNorm.Passed || repNativeNorm.Claims[0].Status != StatusVerifiedNormalized || repNativeNorm.Claims[0].CanonicalURI != "shamela:1446:2:143" {
+		t.Fatalf("expected native shamela-engine alias VERIFIED_NORMALIZED, got %+v", repNativeNorm)
+	}
+	repNativeMiss := vNative.VerifyText(ctx, `Lihat shamela:1446:9:99: "كتاب جديد في المكتبه"`, Options{})
+	if repNativeMiss.Passed || repNativeMiss.Claims[0].Status != StatusReferenceMismatch || repNativeMiss.Claims[0].CanonicalURI != "shamela:1446:2:143" {
+		t.Fatalf("expected native shamela-engine REFERENCE_MISMATCH, got %+v", repNativeMiss)
+	}
 }
 
 func TestLookupCanonicalURIAndDirectHelpers(t *testing.T) {
