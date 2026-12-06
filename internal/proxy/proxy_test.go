@@ -275,3 +275,106 @@ func TestProxyPolicyAwareFailureHeaders(t *testing.T) {
 			resp2.StatusCode, resp2.Header.Get(headerStatus), resp2.Header.Get(headerFailures))
 	}
 }
+
+func TestAPIOnlyDirectVerifyAndLookup(t *testing.T) {
+	ctx := context.Background()
+	store, err := corpus.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	fx, err := corpus.LoadFixtureIntoStore(ctx, store, filepath.Join("..", "..", "testdata", "corpus_fixture.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ayah112 string
+	for _, a := range fx.QuranAyahs {
+		if a.Surah == 112 && a.Ayah == 1 {
+			ayah112 = a.TextUthmani
+			break
+		}
+	}
+	if ayah112 == "" {
+		t.Fatal("missing 112:1 in fixture")
+	}
+
+	h, err := NewHandler(Config{
+		APIOnly:  true,
+		Version:  "v0.2.0-test",
+		Verifier: verify.New(store, nil),
+	})
+	if err != nil {
+		t.Fatalf("NewHandler APIOnly failed: %v", err)
+	}
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+
+	// 1. /healthz reports api_only
+	respH, err := http.Get(srv.URL + "/healthz")
+	if err != nil || respH.StatusCode != http.StatusOK {
+		t.Fatalf("/healthz failed: err=%v resp=%+v", err, respH)
+	}
+	var health map[string]any
+	_ = json.NewDecoder(respH.Body).Decode(&health)
+	_ = respH.Body.Close()
+	if health["api_only"] != true {
+		t.Fatalf("expected api_only=true in /healthz, got %+v", health)
+	}
+
+	// 2. Non-API route returns 404 in api-only mode
+	resp404, err := http.Get(srv.URL + "/v1/models")
+	if err != nil || resp404.StatusCode != http.StatusNotFound {
+		t.Fatalf("expected 404 for non-API route in api-only mode, got err=%v resp=%+v", err, resp404)
+	}
+	_ = resp404.Body.Close()
+
+	// 3. POST /v1/verify valid quote -> 200 PASS
+	reqBody, _ := json.Marshal(map[string]any{
+		"text": "QS. Al-Ikhlas: 1: «" + ayah112 + "»",
+	})
+	respV1, err := http.Post(srv.URL+"/v1/verify", "application/json", bytes.NewReader(reqBody))
+	if err != nil || respV1.StatusCode != http.StatusOK || respV1.Header.Get(headerStatus) != "PASS" {
+		t.Fatalf("POST /v1/verify valid failed: err=%v resp=%+v", err, respV1)
+	}
+	var rep1 verify.Report
+	_ = json.NewDecoder(respV1.Body).Decode(&rep1)
+	_ = respV1.Body.Close()
+	if !rep1.Passed || rep1.Summary.VerifiedExact != 1 {
+		t.Fatalf("unexpected verify report: %+v", rep1)
+	}
+
+	// 4. POST /v1/verify hallucination & policy override -> 200 WARN
+	badReq, _ := json.Marshal(map[string]any{
+		"text":                "HR. Tirmidhi no. 1987",
+		"strict_unverifiable": true,
+	})
+	respV2, err := http.Post(srv.URL+"/v1/verify", "application/json", bytes.NewReader(badReq))
+	if err != nil || respV2.StatusCode != http.StatusOK || respV2.Header.Get(headerStatus) != "WARN" || respV2.Header.Get(headerFailures) != "1" {
+		t.Fatalf("POST /v1/verify strict_unverifiable override unexpected: err=%v resp=%+v", err, respV2)
+	}
+	_ = respV2.Body.Close()
+
+	// 5. GET /v1/lookup found / not found / invalid
+	respL1, err := http.Get(srv.URL + "/v1/lookup?uri=quran:112:1")
+	if err != nil || respL1.StatusCode != http.StatusOK {
+		t.Fatalf("GET /v1/lookup found failed: err=%v resp=%+v", err, respL1)
+	}
+	var lr verify.LookupResult
+	_ = json.NewDecoder(respL1.Body).Decode(&lr)
+	_ = respL1.Body.Close()
+	if !lr.Found || lr.TextArabic != ayah112 {
+		t.Fatalf("unexpected lookup result: %+v", lr)
+	}
+
+	respL404, err := http.Get(srv.URL + "/v1/lookup?uri=quran:112:99")
+	if err != nil || respL404.StatusCode != http.StatusNotFound {
+		t.Fatalf("expected 404 for missing ayah lookup, got err=%v resp=%+v", err, respL404)
+	}
+	_ = respL404.Body.Close()
+
+	respL400, err := http.Get(srv.URL + "/v1/lookup?uri=bad-uri")
+	if err != nil || respL400.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 for invalid uri lookup, got err=%v resp=%+v", err, respL400)
+	}
+	_ = respL400.Body.Close()
+}

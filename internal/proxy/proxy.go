@@ -35,6 +35,7 @@ const (
 // Config configures the OpenAI-compatible citation guardrail HTTP proxy.
 type Config struct {
 	UpstreamURL        string
+	APIOnly            bool
 	Strict             bool
 	AllowPartial       bool
 	StrictHarakat      bool
@@ -53,35 +54,43 @@ type Handler struct {
 	revProxy *httputil.ReverseProxy
 }
 
-// NewHandler constructs an HTTP guardrail proxy handler targeting cfg.UpstreamURL.
+// NewHandler constructs an HTTP guardrail proxy (or API-only verification) handler.
 func NewHandler(cfg Config) (*Handler, error) {
 	if cfg.Verifier == nil {
 		return nil, fmt.Errorf("verifier is required")
 	}
-	rawUp := strings.TrimSpace(cfg.UpstreamURL)
-	if rawUp == "" {
-		return nil, fmt.Errorf("upstream URL is required")
-	}
-	u, err := url.Parse(rawUp)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		return nil, fmt.Errorf("invalid upstream URL %q", cfg.UpstreamURL)
-	}
-	client := cfg.HTTPClient
-	if client == nil {
-		client = &http.Client{Timeout: 120 * time.Second}
-	}
 	if cfg.Logger == nil {
 		cfg.Logger = slog.New(slog.NewJSONHandler(io.Discard, nil))
 	}
-	rp := httputil.NewSingleHostReverseProxy(u)
-	origDirector := rp.Director
-	rp.Director = func(req *http.Request) {
-		origDirector(req)
-		req.Host = u.Host
-	}
-	rp.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
-		cfg.Logger.Error("upstream proxy error", "path", r.URL.Path, "err", err)
-		writeJSONError(w, http.StatusBadGateway, "upstream_error", err.Error())
+	var (
+		u      *url.URL
+		client *http.Client
+		rp     *httputil.ReverseProxy
+	)
+	if !cfg.APIOnly {
+		rawUp := strings.TrimSpace(cfg.UpstreamURL)
+		if rawUp == "" {
+			return nil, fmt.Errorf("upstream URL is required")
+		}
+		var err error
+		u, err = url.Parse(rawUp)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			return nil, fmt.Errorf("invalid upstream URL %q", cfg.UpstreamURL)
+		}
+		client = cfg.HTTPClient
+		if client == nil {
+			client = &http.Client{Timeout: 120 * time.Second}
+		}
+		rp = httputil.NewSingleHostReverseProxy(u)
+		origDirector := rp.Director
+		rp.Director = func(req *http.Request) {
+			origDirector(req)
+			req.Host = u.Host
+		}
+		rp.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
+			cfg.Logger.Error("upstream proxy error", "path", r.URL.Path, "err", err)
+			writeJSONError(w, http.StatusBadGateway, "upstream_error", err.Error())
+		}
 	}
 
 	return &Handler{
@@ -97,6 +106,18 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.handleHealthz(w, r)
 		return
 	}
+	if r.Method == http.MethodPost && r.URL.Path == "/v1/verify" {
+		h.handleDirectVerify(w, r)
+		return
+	}
+	if r.Method == http.MethodGet && r.URL.Path == "/v1/lookup" {
+		h.handleDirectLookup(w, r)
+		return
+	}
+	if h.cfg.APIOnly || h.revProxy == nil {
+		writeJSONError(w, http.StatusNotFound, "not_found", "route not found in api-only mode")
+		return
+	}
 	if r.Method == http.MethodPost && isInspectableChatPath(r.URL.Path) {
 		h.handleChatProxy(w, r)
 		return
@@ -110,14 +131,86 @@ func (h *Handler) handleHealthz(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "corpus_error", err.Error())
 		return
 	}
+	payload := map[string]any{
+		"status":   "ok",
+		"version":  h.cfg.Version,
+		"strict":   h.cfg.Strict,
+		"api_only": h.cfg.APIOnly,
+		"corpus":   stats,
+	}
+	if tb := h.cfg.Verifier.TurathBackend(); tb != nil {
+		payload["turath_backend"] = tb.Name()
+	}
+	if fb := h.cfg.Verifier.FatwaBackend(); fb != nil {
+		payload["fatwa_backend"] = fb.Name()
+		payload["fatwa_count"] = fb.Count()
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	_ = json.NewEncoder(w).Encode(map[string]any{
-		"status":  "ok",
-		"version": h.cfg.Version,
-		"strict":  h.cfg.Strict,
-		"corpus":  stats,
-	})
+	_ = json.NewEncoder(w).Encode(payload)
+}
+
+func (h *Handler) handleDirectVerify(w http.ResponseWriter, r *http.Request) {
+	raw, err := io.ReadAll(io.LimitReader(r.Body, maxInspectBodyBytes+1))
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, "invalid_request", err.Error())
+		return
+	}
+	if len(raw) > maxInspectBodyBytes {
+		writeJSONError(w, http.StatusRequestEntityTooLarge, "body_too_large", "request body exceeded inspection cap")
+		return
+	}
+	var req struct {
+		Text               string `json:"text"`
+		AllowPartial       *bool  `json:"allow_partial,omitempty"`
+		StrictHarakat      *bool  `json:"strict_harakat,omitempty"`
+		StrictUnverifiable *bool  `json:"strict_unverifiable,omitempty"`
+	}
+	if err := json.Unmarshal(raw, &req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "invalid_json", err.Error())
+		return
+	}
+	if strings.TrimSpace(req.Text) == "" {
+		writeJSONError(w, http.StatusBadRequest, "invalid_request", "text is required")
+		return
+	}
+
+	opts := h.verifyOptions()
+	if req.AllowPartial != nil {
+		opts.AllowPartial = *req.AllowPartial
+	}
+	if req.StrictHarakat != nil {
+		opts.StrictHarakat = *req.StrictHarakat
+	}
+	if req.StrictUnverifiable != nil {
+		opts.StrictUnverifiable = *req.StrictUnverifiable
+	}
+
+	rep := h.cfg.Verifier.VerifyText(r.Context(), req.Text, opts)
+	setReportHeaders(w.Header(), rep, false, opts)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(rep)
+}
+
+func (h *Handler) handleDirectLookup(w http.ResponseWriter, r *http.Request) {
+	rawURI := strings.TrimSpace(r.URL.Query().Get("uri"))
+	if rawURI == "" {
+		writeJSONError(w, http.StatusBadRequest, "invalid_request", "missing required query parameter 'uri'")
+		return
+	}
+	res, err := h.cfg.Verifier.LookupCanonicalURI(r.Context(), rawURI)
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, "invalid_uri", err.Error())
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if !res.Found {
+		w.WriteHeader(http.StatusNotFound)
+	} else {
+		w.WriteHeader(http.StatusOK)
+	}
+	_ = json.NewEncoder(w).Encode(res)
 }
 
 func (h *Handler) handleChatProxy(w http.ResponseWriter, r *http.Request) {

@@ -146,4 +146,12 @@ func TestCLISyncVerifyAndVersion(t *testing.T) {
 	if stRep.Stats.QuranAyahs != 29 || stRep.FatwaCount != 1 || stRep.FatwaBackend != "jsonl:fiqh-muashir" {
 		t.Fatalf("unexpected status json: %+v", stRep)
 	}
+
+	// 9. mcp with invalid --transport returns exit 1
+	out.Reset()
+	errOut.Reset()
+	code = run(ctx, []string{"mcp", "--db", dbPath, "--transport", "grpc"}, strings.NewReader(""), &out, &errOut)
+	if code != 1 || !strings.Contains(errOut.String(), "unsupported --transport") {
+		t.Fatalf("mcp invalid transport expected exit 1, got %d err=%q", code, errOut.String())
+	}
 }

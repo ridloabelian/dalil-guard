@@ -7,6 +7,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/ridloabelian/dalil-guard/internal/corpus"
 	"github.com/ridloabelian/dalil-guard/internal/verify"
 )
 
@@ -26,6 +27,7 @@ func registerTools(server *mcp.Server, verifier *verify.Verifier) {
 	registerVerifyQuranQuote(server, verifier)
 	registerVerifyHadithCitation(server, verifier)
 	registerLookupCanonicalURI(server, verifier)
+	registerCorpusStats(server, verifier)
 }
 
 // --- 1. verify_text ---
@@ -120,5 +122,46 @@ func registerLookupCanonicalURI(server *mcp.Server, verifier *verify.Verifier) {
 			return nil, verify.LookupResult{}, err
 		}
 		return nil, *res, nil
+	})
+}
+
+// --- 5. corpus_stats ---
+
+type corpusStatsInput struct{}
+
+type corpusStatsOutput struct {
+	QuranAyahs        int                   `json:"quran_ayahs"`
+	HadithCount       int                   `json:"hadith_count"`
+	HadithCollections map[string]int        `json:"hadith_collections"`
+	Sources           []corpus.CorpusSource `json:"sources,omitempty"`
+	TurathBackend     string                `json:"turath_backend,omitempty"`
+	FatwaBackend      string                `json:"fatwa_backend,omitempty"`
+	FatwaCount        int                   `json:"fatwa_count,omitempty"`
+}
+
+func registerCorpusStats(server *mcp.Server, verifier *verify.Verifier) {
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "corpus_stats",
+		Description: "Return counts, SHA-256 provenance, and connected Turath/Fatwa backends for the loaded dalil-guard corpus.",
+		Annotations: readOnlyAnnotations(),
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ corpusStatsInput) (*mcp.CallToolResult, corpusStatsOutput, error) {
+		st, err := verifier.Store().Stats(ctx)
+		if err != nil {
+			return nil, corpusStatsOutput{}, err
+		}
+		out := corpusStatsOutput{
+			QuranAyahs:        st.QuranAyahs,
+			HadithCount:       st.HadithCount,
+			HadithCollections: st.HadithCollections,
+			Sources:           st.Sources,
+		}
+		if tb := verifier.TurathBackend(); tb != nil {
+			out.TurathBackend = tb.Name()
+		}
+		if fb := verifier.FatwaBackend(); fb != nil {
+			out.FatwaBackend = fb.Name()
+			out.FatwaCount = fb.Count()
+		}
+		return nil, out, nil
 	})
 }

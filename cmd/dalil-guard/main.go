@@ -136,11 +136,20 @@ func runMCP(ctx context.Context, args []string, stderr io.Writer) int {
 	turathDB := fs.String("turath-db", os.Getenv("DALIL_GUARD_TURATH_DB"), "Optional local Kitab Turats SQLite FTS5 DB path")
 	turathURL := fs.String("turath-url", os.Getenv("DALIL_GUARD_TURATH_URL"), "Optional external Kitab Turats HTTP endpoint")
 	fatwaDir := fs.String("fatwa-dir", os.Getenv("DALIL_GUARD_FATWA_DIR"), "Optional contemporary fatwa JSONL file or directory (fiqh-muashir)")
+	transport := fs.String("transport", "stdio", "MCP transport mode: stdio or http")
+	listen := fs.String("listen", envOr("DALIL_GUARD_MCP_LISTEN", "127.0.0.1:8089"), "HTTP listen address when --transport=http")
+	endpoint := fs.String("endpoint", "/mcp", "Streamable HTTP MCP endpoint path when --transport=http")
 
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
+		return 1
+	}
+
+	mode := strings.ToLower(strings.TrimSpace(*transport))
+	if mode != "stdio" && mode != "http" {
+		_, _ = fmt.Fprintf(stderr, "error: unsupported --transport %q (expected stdio or http)\n", *transport)
 		return 1
 	}
 
@@ -154,9 +163,19 @@ func runMCP(ctx context.Context, args []string, stderr io.Writer) int {
 	defer cleanup()
 
 	stats, _ := v.Store().Stats(ctx)
-	logger.Info("starting dalil-guard mcp", "version", version, "quran_ayahs", stats.QuranAyahs, "hadiths", stats.HadithCount)
+	logger.Info("starting dalil-guard mcp", "version", version, "transport", mode, "quran_ayahs", stats.QuranAyahs, "hadiths", stats.HadithCount)
 
 	srv := mcpserver.NewServer(v, version)
+	if mode == "http" {
+		httpSrv := &http.Server{
+			Addr:              *listen,
+			Handler:           mcpserver.NewHTTPHandler(srv, *endpoint),
+			ReadHeaderTimeout: 10 * time.Second,
+		}
+		logger.Info("serving dalil-guard mcp over Streamable HTTP", "listen", *listen, "endpoint", *endpoint)
+		return serveHTTP(ctx, httpSrv, logger, "mcp http server")
+	}
+
 	if err := srv.Run(ctx, &mcp.StdioTransport{}); err != nil && !errors.Is(err, context.Canceled) {
 		logger.Error("mcp stdio server exited with error", "err", err)
 		return 1
@@ -167,7 +186,8 @@ func runMCP(ctx context.Context, args []string, stderr io.Writer) int {
 func runProxy(ctx context.Context, args []string, stderr io.Writer) int {
 	fs := flag.NewFlagSet("proxy", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	upstream := fs.String("upstream", os.Getenv("DALIL_GUARD_UPSTREAM"), "Upstream OpenAI-compatible base URL (required)")
+	upstream := fs.String("upstream", os.Getenv("DALIL_GUARD_UPSTREAM"), "Upstream OpenAI-compatible base URL (required unless --api-only)")
+	apiOnly := fs.Bool("api-only", false, "Run direct verification HTTP API (/v1/verify, /v1/lookup, /healthz) without an upstream LLM URL")
 	listen := fs.String("listen", envOr("DALIL_GUARD_LISTEN", ":8088"), "HTTP listen address")
 	dbPath := fs.String("db", defaultDBPath(), "Path to local SQLite FTS5 corpus database")
 	turathDB := fs.String("turath-db", os.Getenv("DALIL_GUARD_TURATH_DB"), "Optional local Kitab Turats SQLite FTS5 DB path")
@@ -184,8 +204,8 @@ func runProxy(ctx context.Context, args []string, stderr io.Writer) int {
 		}
 		return 1
 	}
-	if strings.TrimSpace(*upstream) == "" {
-		_, _ = fmt.Fprintln(stderr, "error: --upstream URL is required")
+	if !*apiOnly && strings.TrimSpace(*upstream) == "" {
+		_, _ = fmt.Fprintln(stderr, "error: --upstream URL is required (or pass --api-only)")
 		return 1
 	}
 
@@ -199,6 +219,7 @@ func runProxy(ctx context.Context, args []string, stderr io.Writer) int {
 
 	handler, err := proxy.NewHandler(proxy.Config{
 		UpstreamURL:        *upstream,
+		APIOnly:            *apiOnly,
 		Strict:             *strict,
 		AllowPartial:       *allowPartial,
 		StrictHarakat:      *strictHarakat,
@@ -217,10 +238,13 @@ func runProxy(ctx context.Context, args []string, stderr io.Writer) int {
 		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,
 	}
+	logger.Info("starting dalil-guard proxy", "listen", *listen, "upstream", *upstream, "api_only", *apiOnly, "strict", *strict, "version", version)
+	return serveHTTP(ctx, httpSrv, logger, "proxy server")
+}
 
+func serveHTTP(ctx context.Context, httpSrv *http.Server, logger *slog.Logger, label string) int {
 	errCh := make(chan error, 1)
 	go func() {
-		logger.Info("starting dalil-guard proxy", "listen", *listen, "upstream", *upstream, "strict", *strict, "version", version)
 		if err := httpSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}
@@ -230,14 +254,14 @@ func runProxy(ctx context.Context, args []string, stderr io.Writer) int {
 	select {
 	case err := <-errCh:
 		if err != nil {
-			logger.Error("proxy server failed", "err", err)
+			logger.Error(label+" failed", "err", err)
 			return 1
 		}
 	case <-ctx.Done():
 		shutCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		if err := httpSrv.Shutdown(shutCtx); err != nil {
-			logger.Error("proxy shutdown error", "err", err)
+			logger.Error(label+" shutdown error", "err", err)
 			return 1
 		}
 	}
@@ -480,8 +504,8 @@ Usage:
 
 Commands:
   verify   Verify Islamic citations and Arabic quotes in a file or stdin
-  mcp      Start MCP server over stdio (verify_text, verify_quran_quote, verify_hadith_citation, lookup_canonical_uri)
-  proxy    Start OpenAI-compatible HTTP guardrail proxy (--upstream required)
+  mcp      Start MCP server over stdio or Streamable HTTP (--transport http)
+  proxy    Start OpenAI-compatible HTTP guardrail proxy (--upstream or --api-only; exposes /v1/verify, /v1/lookup)
   sync     Download/build local SQLite FTS5 corpus with SHA-256 verification (supports kutub-sittah, kutub-all)
   status   Show loaded corpus statistics, SHA-256 provenance, and connected backends
   version  Print version and exit

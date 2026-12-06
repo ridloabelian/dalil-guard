@@ -3,6 +3,8 @@ package mcpserver
 import (
 	"context"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -59,8 +61,8 @@ func TestMCPToolsEndToEnd(t *testing.T) {
 	defer cs.Close()
 
 	toolsRes, err := cs.ListTools(ctx, nil)
-	if err != nil || len(toolsRes.Tools) != 4 {
-		t.Fatalf("ListTools expected 4 tools, got %+v err=%v", toolsRes, err)
+	if err != nil || len(toolsRes.Tools) != 5 {
+		t.Fatalf("ListTools expected 5 tools, got %+v err=%v", toolsRes, err)
 	}
 
 	// 1. verify_text
@@ -131,7 +133,59 @@ func TestMCPToolsEndToEnd(t *testing.T) {
 		t.Fatalf("expected found lookup result, got %+v", lr)
 	}
 
+	// 5. corpus_stats
+	csRes, err := cs.CallTool(ctx, &mcp.CallToolParams{
+		Name:      "corpus_stats",
+		Arguments: map[string]any{},
+	})
+	if err != nil || csRes.IsError {
+		t.Fatalf("corpus_stats failed: err=%v res=%+v", err, csRes)
+	}
+	var stats corpusStatsOutput
+	decodeMCPResult(t, csRes, &stats)
+	if stats.QuranAyahs != len(fx.QuranAyahs) || stats.HadithCount != len(fx.Hadiths) {
+		t.Fatalf("unexpected corpus_stats: %+v", stats)
+	}
+
 	_ = os.Stderr
+}
+
+func TestMCPStreamableHTTP(t *testing.T) {
+	ctx := context.Background()
+	store, err := corpus.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := corpus.LoadFixtureIntoStore(ctx, store, filepath.Join("..", "..", "testdata", "corpus_fixture.json")); err != nil {
+		t.Fatal(err)
+	}
+
+	srv := NewServer(verify.New(store, nil), "test-http")
+	ts := httptest.NewServer(NewHTTPHandler(srv, "/mcp"))
+	defer ts.Close()
+
+	client := mcp.NewClient(&mcp.Implementation{Name: "test-http-client", Version: "1.0"}, nil)
+	cs, err := client.Connect(ctx, &mcp.StreamableClientTransport{
+		Endpoint:   ts.URL + "/mcp",
+		HTTPClient: ts.Client(),
+	}, nil)
+	if err != nil {
+		t.Fatalf("StreamableClientTransport connect: %v", err)
+	}
+	defer cs.Close()
+
+	toolsRes, err := cs.ListTools(ctx, nil)
+	if err != nil || len(toolsRes.Tools) != 5 {
+		t.Fatalf("Streamable HTTP ListTools expected 5 tools, got %+v err=%v", toolsRes, err)
+	}
+
+	// Also verify unknown route returns 404
+	resp404, err := ts.Client().Get(ts.URL + "/other")
+	if err != nil || resp404.StatusCode != http.StatusNotFound {
+		t.Fatalf("expected 404 on /other, got err=%v resp=%+v", err, resp404)
+	}
+	_ = resp404.Body.Close()
 }
 
 func decodeMCPResult(t *testing.T, res *mcp.CallToolResult, dst any) {
