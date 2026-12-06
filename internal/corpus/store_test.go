@@ -75,6 +75,19 @@ func TestStoreQuranHadithAndFTS(t *testing.T) {
 		t.Fatalf("LookupQuranRange failed: range=%+v err=%v", qRange, err)
 	}
 
+	// Re-populating an existing ayah must replace its FTS5 row without creating duplicates.
+	if err := PopulateStoreFromFixture(ctx, store, &FixtureCorpus{
+		QuranAyahs: []FixtureAyah{
+			{Surah: 1, Ayah: 1, TextUthmani: "كِتَابٌ جَدِيدٌ فِي الْمَكْتَبَةِ", TextImlaei: "كِتَابٌ جَدِيدٌ فِي الْمَكْتَبَةِ", SHA256: "h1"},
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var ftsRows int
+	if err := store.DB().QueryRowContext(ctx, `SELECT COUNT(1) FROM quran_fts WHERE uri = 'quran:1:1'`).Scan(&ftsRows); err != nil || ftsRows != 1 {
+		t.Fatalf("expected 1 quran_fts row after upsert, got %d err=%v", ftsRows, err)
+	}
+
 	// Long query (>20 tokens) must NOT truncate trailing tokens.
 	longHadith := &FixtureCorpus{
 		Hadiths: []FixtureHadith{

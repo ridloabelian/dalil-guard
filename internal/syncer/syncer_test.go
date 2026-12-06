@@ -187,3 +187,25 @@ func TestSyncQULDirAndFromFixture(t *testing.T) {
 		t.Fatalf("expected UthmaniFallbackNorm 'مالك', got %+v err=%v", q, err)
 	}
 }
+
+func TestExpandSourcesAndUnsupportedUpstreamCollection(t *testing.T) {
+	sittah := ExpandSources([]string{"quran", "kutub-sittah", "bukhari"})
+	wantSittah := []string{"quran", "bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah"}
+	if strings.Join(sittah, ",") != strings.Join(wantSittah, ",") {
+		t.Fatalf("ExpandSources(kutub-sittah) = %v, want %v", sittah, wantSittah)
+	}
+
+	all := ExpandSources([]string{"kutub-all", "hadith-all", "malik"})
+	wantAll := SupportedHadithSources()
+	if strings.Join(all, ",") != strings.Join(wantAll, ",") {
+		t.Fatalf("ExpandSources(kutub-all) = %v, want %v", all, wantAll)
+	}
+
+	_, err := Sync(context.Background(), Options{
+		DBPath:  filepath.Join(t.TempDir(), "bad.db"),
+		Sources: []string{"ahmad"},
+	})
+	if err == nil || !strings.Contains(err.Error(), "not available on upstream") {
+		t.Fatalf("expected clear unsupported upstream error for ahmad, got: %v", err)
+	}
+}

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"sort"
 	"strings"
 	"syscall"
 	"time"
@@ -50,6 +52,8 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		return runProxy(ctx, rest, stderr)
 	case "sync":
 		return runSync(ctx, rest, stdout, stderr)
+	case "status", "info":
+		return runStatus(ctx, rest, stdout, stderr)
 	case "version", "-v", "--version":
 		_, _ = fmt.Fprintf(stdout, "dalil-guard %s\n", version)
 		return 0
@@ -244,7 +248,7 @@ func runSync(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("sync", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	dbPath := fs.String("db", defaultDBPath(), "Target SQLite FTS5 corpus database path")
-	sourcesRaw := fs.String("sources", "quran,bukhari,muslim", "Comma-separated sources to sync (quran,bukhari,muslim,...)")
+	sourcesRaw := fs.String("sources", "quran,bukhari,muslim", "Comma-separated sources or presets (quran,bukhari,muslim,kutub-sittah,kutub-all)")
 	qulDir := fs.String("qul-dir", "", "Optional local QUL directory for offline Quran ingestion")
 	fromFixture := fs.String("from-fixture", "", "Optional verified JSON fixture file for offline seeding")
 	manifestPath := fs.String("manifest", "", "Optional SHA-256 manifest JSON file to verify downloads against")
@@ -284,6 +288,106 @@ func runSync(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	_, _ = fmt.Fprintf(stdout, "  Quran ayahs: %d\n", res.Stats.QuranAyahs)
 	_, _ = fmt.Fprintf(stdout, "  Hadiths:     %d\n", res.Stats.HadithCount)
 	for _, src := range res.Sources {
+		shortHash := src.SHA256
+		if len(shortHash) > 16 {
+			shortHash = shortHash[:16]
+		}
+		_, _ = fmt.Fprintf(stdout, "  Source %-14s records=%-5d sha256=%s... (%s)\n",
+			src.Name, src.RecordCount, shortHash, src.Attribution)
+	}
+	return 0
+}
+
+type statusReport struct {
+	Version       string            `json:"version"`
+	DBPath        string            `json:"db_path"`
+	DBSizeBytes   int64             `json:"db_size_bytes"`
+	Stats         corpus.StoreStats `json:"stats"`
+	TurathBackend string            `json:"turath_backend,omitempty"`
+	FatwaBackend  string            `json:"fatwa_backend,omitempty"`
+	FatwaCount    int               `json:"fatwa_count,omitempty"`
+}
+
+func runStatus(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("status", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	dbPath := fs.String("db", defaultDBPath(), "Path to local SQLite FTS5 corpus database")
+	turathDB := fs.String("turath-db", os.Getenv("DALIL_GUARD_TURATH_DB"), "Optional local Kitab Turats SQLite FTS5 DB path")
+	turathURL := fs.String("turath-url", os.Getenv("DALIL_GUARD_TURATH_URL"), "Optional external Kitab Turats HTTP endpoint")
+	fatwaDir := fs.String("fatwa-dir", os.Getenv("DALIL_GUARD_FATWA_DIR"), "Optional contemporary fatwa JSONL file or directory (fiqh-muashir)")
+	jsonOut := fs.Bool("json", false, "Emit machine-readable JSON status")
+
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return 1
+	}
+
+	v, cleanup, err := openVerifier(ctx, *dbPath, *turathDB, *turathURL, *fatwaDir)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "error opening corpus: %v\n", err)
+		return 1
+	}
+	defer cleanup()
+
+	stats, err := v.Store().Stats(ctx)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "error reading corpus stats: %v\n", err)
+		return 1
+	}
+	var dbSize int64
+	if info, statErr := os.Stat(*dbPath); statErr == nil {
+		dbSize = info.Size()
+	}
+
+	rep := statusReport{
+		Version:     version,
+		DBPath:      *dbPath,
+		DBSizeBytes: dbSize,
+		Stats:       stats,
+	}
+	if tb := v.TurathBackend(); tb != nil {
+		rep.TurathBackend = tb.Name()
+	}
+	if fb := v.FatwaBackend(); fb != nil {
+		rep.FatwaBackend = fb.Name()
+		rep.FatwaCount = fb.Count()
+	}
+
+	if *jsonOut {
+		b, err := json.MarshalIndent(rep, "", "  ")
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "error formatting json: %v\n", err)
+			return 1
+		}
+		_, _ = fmt.Fprintln(stdout, string(b))
+		return 0
+	}
+
+	_, _ = fmt.Fprintf(stdout, "dalil-guard %s | db=%s (%d bytes)\n", rep.Version, rep.DBPath, rep.DBSizeBytes)
+	_, _ = fmt.Fprintf(stdout, "  Quran ayahs: %d\n", rep.Stats.QuranAyahs)
+	if len(rep.Stats.HadithCollections) == 0 {
+		_, _ = fmt.Fprintf(stdout, "  Hadiths:     %d\n", rep.Stats.HadithCount)
+	} else {
+		cols := make([]string, 0, len(rep.Stats.HadithCollections))
+		for k := range rep.Stats.HadithCollections {
+			cols = append(cols, k)
+		}
+		sort.Strings(cols)
+		parts := make([]string, 0, len(cols))
+		for _, k := range cols {
+			parts = append(parts, fmt.Sprintf("%s=%d", k, rep.Stats.HadithCollections[k]))
+		}
+		_, _ = fmt.Fprintf(stdout, "  Hadiths:     %d (%s)\n", rep.Stats.HadithCount, strings.Join(parts, ", "))
+	}
+	if rep.TurathBackend != "" {
+		_, _ = fmt.Fprintf(stdout, "  Turath:      %s\n", rep.TurathBackend)
+	}
+	if rep.FatwaBackend != "" {
+		_, _ = fmt.Fprintf(stdout, "  Fatwas:      %d (%s)\n", rep.FatwaCount, rep.FatwaBackend)
+	}
+	for _, src := range rep.Stats.Sources {
 		shortHash := src.SHA256
 		if len(shortHash) > 16 {
 			shortHash = shortHash[:16]
@@ -378,7 +482,8 @@ Commands:
   verify   Verify Islamic citations and Arabic quotes in a file or stdin
   mcp      Start MCP server over stdio (verify_text, verify_quran_quote, verify_hadith_citation, lookup_canonical_uri)
   proxy    Start OpenAI-compatible HTTP guardrail proxy (--upstream required)
-  sync     Download/build local SQLite FTS5 corpus with SHA-256 verification
+  sync     Download/build local SQLite FTS5 corpus with SHA-256 verification (supports kutub-sittah, kutub-all)
+  status   Show loaded corpus statistics, SHA-256 provenance, and connected backends
   version  Print version and exit
 
 Run 'dalil-guard <command> -h' for command-specific flags.

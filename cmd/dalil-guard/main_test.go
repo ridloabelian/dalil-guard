@@ -124,4 +124,26 @@ func TestCLISyncVerifyAndVersion(t *testing.T) {
 	if code != 2 {
 		t.Fatalf("verify bad fatwa expected exit 2, got %d out=%q err=%q", code, out.String(), errOut.String())
 	}
+
+	// 8. status (human and --json)
+	out.Reset()
+	errOut.Reset()
+	code = run(ctx, []string{"status", "--db", dbPath, "--fatwa-dir", fatwaDir}, strings.NewReader(""), &out, &errOut)
+	if code != 0 || !strings.Contains(out.String(), "Quran ayahs: 29") || !strings.Contains(out.String(), "Fatwas:      1") {
+		t.Fatalf("status human failed: code=%d out=%q err=%q", code, out.String(), errOut.String())
+	}
+
+	out.Reset()
+	errOut.Reset()
+	code = run(ctx, []string{"status", "--db", dbPath, "--fatwa-dir", fatwaDir, "--json"}, strings.NewReader(""), &out, &errOut)
+	if code != 0 {
+		t.Fatalf("status json failed: code=%d err=%q", code, errOut.String())
+	}
+	var stRep statusReport
+	if err := json.Unmarshal(out.Bytes(), &stRep); err != nil {
+		t.Fatalf("unmarshal status json: %v", err)
+	}
+	if stRep.Stats.QuranAyahs != 29 || stRep.FatwaCount != 1 || stRep.FatwaBackend != "jsonl:fiqh-muashir" {
+		t.Fatalf("unexpected status json: %+v", stRep)
+	}
 }

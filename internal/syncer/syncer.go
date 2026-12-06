@@ -29,6 +29,65 @@ const (
 	DefaultHadithFallbackURL = "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions"
 )
 
+var (
+	kutubSittahSources = []string{"bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah"}
+	allHadithSources   = []string{"bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik", "nawawi", "qudsi", "dehlawi"}
+)
+
+// SupportedHadithSources returns the canonical Hadith collection slugs available from fawazahmed0/hadith-api.
+func SupportedHadithSources() []string {
+	out := make([]string, len(allHadithSources))
+	copy(out, allHadithSources)
+	return out
+}
+
+// ExpandSources expands source presets ("kutub-sittah", "kutub-all", "hadith-all")
+// into individual canonical source identifiers while preserving order and deduplicating.
+func ExpandSources(sources []string) []string {
+	seen := make(map[string]struct{}, len(sources))
+	out := make([]string, 0, len(sources))
+	appendUnique := func(item string) {
+		if _, exists := seen[item]; !exists {
+			seen[item] = struct{}{}
+			out = append(out, item)
+		}
+	}
+	for _, raw := range sources {
+		s := strings.ToLower(strings.TrimSpace(raw))
+		if s == "" {
+			continue
+		}
+		switch s {
+		case "kutub-sittah", "kutub_sittah", "kutubsittah":
+			for _, c := range kutubSittahSources {
+				appendUnique(c)
+			}
+		case "kutub-all", "kutub_all", "hadith-all", "hadith_all":
+			for _, c := range allHadithSources {
+				appendUnique(c)
+			}
+		case "quran":
+			appendUnique("quran")
+		default:
+			if col := uri.NormalizeCollection(s); col != "" {
+				appendUnique(col)
+			} else {
+				appendUnique(s)
+			}
+		}
+	}
+	return out
+}
+
+func isSupportedUpstreamHadith(col string) bool {
+	for _, s := range allHadithSources {
+		if s == col {
+			return true
+		}
+	}
+	return false
+}
+
 // Options configures a corpus sync operation.
 type Options struct {
 	DBPath             string
@@ -88,6 +147,7 @@ func Sync(ctx context.Context, opts Options) (*Result, error) {
 	if len(opts.Sources) == 0 {
 		opts.Sources = []string{"quran", "bukhari", "muslim"}
 	}
+	expandedSources := ExpandSources(opts.Sources)
 
 	var expectedManifest *Manifest
 	if opts.ManifestPath != "" {
@@ -152,7 +212,7 @@ func Sync(ctx context.Context, opts Options) (*Result, error) {
 			return nil, err
 		}
 	} else {
-		for _, src := range opts.Sources {
+		for _, src := range expandedSources {
 			normSrc := strings.ToLower(strings.TrimSpace(src))
 			if normSrc == "" {
 				continue
@@ -172,6 +232,10 @@ func Sync(ctx context.Context, opts Options) (*Result, error) {
 			col := uri.NormalizeCollection(normSrc)
 			if col == "" {
 				return nil, fmt.Errorf("unsupported source %q", src)
+			}
+			if opts.HadithCDNBase == DefaultHadithCDNBase && !isSupportedUpstreamHadith(col) {
+				return nil, fmt.Errorf("hadith collection %q is not available on upstream fawazahmed0/hadith-api (supported: %s)",
+					col, strings.Join(SupportedHadithSources(), ", "))
 			}
 			if err := ingestHadithCollection(ctx, store, col, expectedManifest, outManifest, opts); err != nil {
 				return nil, err

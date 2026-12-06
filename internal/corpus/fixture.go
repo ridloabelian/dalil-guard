@@ -109,11 +109,17 @@ func PopulateStoreFromFixture(ctx context.Context, store *Store, fx *FixtureCorp
 		if err != nil {
 			return err
 		}
+		delFTSStmt, err := tx.PrepareContext(ctx, `DELETE FROM quran_fts WHERE uri = ?`)
+		if err != nil {
+			_ = qStmt.Close()
+			return err
+		}
 		ftsStmt, err := tx.PrepareContext(ctx, `
 			INSERT INTO quran_fts (uri, text_norm_imlaei, text_norm_uthmani)
 			VALUES (?, ?, ?)`)
 		if err != nil {
 			_ = qStmt.Close()
+			_ = delFTSStmt.Close()
 			return err
 		}
 		for _, a := range fx.QuranAyahs {
@@ -127,16 +133,25 @@ func PopulateStoreFromFixture(ctx context.Context, store *Store, fx *FixtureCorp
 			}
 			if _, err := qStmt.ExecContext(ctx, u, a.Surah, a.Ayah, uthmani, imlaei, normU, normI, a.SHA256); err != nil {
 				_ = qStmt.Close()
+				_ = delFTSStmt.Close()
+				_ = ftsStmt.Close()
+				return err
+			}
+			if _, err := delFTSStmt.ExecContext(ctx, u); err != nil {
+				_ = qStmt.Close()
+				_ = delFTSStmt.Close()
 				_ = ftsStmt.Close()
 				return err
 			}
 			if _, err := ftsStmt.ExecContext(ctx, u, normI, normU); err != nil {
 				_ = qStmt.Close()
+				_ = delFTSStmt.Close()
 				_ = ftsStmt.Close()
 				return err
 			}
 		}
 		_ = qStmt.Close()
+		_ = delFTSStmt.Close()
 		_ = ftsStmt.Close()
 	}
 
