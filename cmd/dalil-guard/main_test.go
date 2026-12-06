@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -90,5 +91,37 @@ func TestCLISyncVerifyAndVersion(t *testing.T) {
 	code = run(ctx, []string{"mcp", "--db", filepath.Join(tmp, "missing.db")}, strings.NewReader(""), &out, &errOut)
 	if code != 1 || !strings.Contains(errOut.String(), "failed to open corpus") {
 		t.Fatalf("mcp missing DB expected exit 1, got %d err=%q", code, errOut.String())
+	}
+
+	// 7. verify --fatwa-dir passes valid fatwa and fails hallucinated fatwa
+	fatwaDir := filepath.Join(tmp, "fatwas")
+	if err := os.MkdirAll(fatwaDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(fatwaDir, "dsn-mui.jsonl"), []byte(
+		`{"canonical_uri":"fatwa:dsn-mui:004-2000","authority":"dsn-mui","official_number":"04/DSN-MUI/IV/2000","title_id":"Murabahah","ruling_position":"permitted_with_conditions","ruling_summary":"Pembiayaan akad jual beli murabahah."}`+"\n",
+	), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	out.Reset()
+	errOut.Reset()
+	code = run(ctx, []string{"verify", "--db", dbPath, "--fatwa-dir", fatwaDir, "--json"}, strings.NewReader("Lihat fatwa:dsn-mui:004-2000."), &out, &errOut)
+	if code != 0 {
+		t.Fatalf("verify valid fatwa failed: code=%d out=%q err=%q", code, out.String(), errOut.String())
+	}
+	var fPass verify.Report
+	if err := json.Unmarshal(out.Bytes(), &fPass); err != nil {
+		t.Fatal(err)
+	}
+	if !fPass.Passed || fPass.Summary.VerifiedExact != 1 {
+		t.Fatalf("unexpected valid fatwa report: %+v", fPass)
+	}
+
+	out.Reset()
+	errOut.Reset()
+	code = run(ctx, []string{"verify", "--db", dbPath, "--fatwa-dir", fatwaDir, "--json"}, strings.NewReader("Lihat fatwa:mui:999-2099."), &out, &errOut)
+	if code != 2 {
+		t.Fatalf("verify bad fatwa expected exit 2, got %d out=%q err=%q", code, out.String(), errOut.String())
 	}
 }

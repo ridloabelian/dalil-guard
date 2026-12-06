@@ -116,7 +116,7 @@ func Extract(text string) []Claim {
 				continue
 			}
 			// Do not pair quotes from unrelated claims.
-			if q.arabicWords == 0 && !(c.Kind == uri.KindHadith && q.totalWords >= 4) {
+			if q.arabicWords == 0 && !((c.Kind == uri.KindHadith && q.totalWords >= 4) || (c.Kind == uri.KindFatwa && q.totalWords >= 3)) {
 				continue
 			}
 			// Forward pairing: Ref followed by Quote within 140 bytes without crossing sentence/paragraph breaks.

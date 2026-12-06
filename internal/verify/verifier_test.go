@@ -280,6 +280,56 @@ func TestLookupCanonicalURIAndDirectHelpers(t *testing.T) {
 	}
 }
 
+func TestVerifyWithFatwaBackend(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	jsonlPath := filepath.Join(dir, "fatwas.jsonl")
+	content := `{"canonical_uri":"fatwa:dsn-mui:004-2000","authority":"dsn-mui","official_number":"04/DSN-MUI/IV/2000","year":2000,"title_id":"Murabahah","title_en":"Murabahah (Cost-Plus Sale Financing)","title_ar":"المرابحة","domain":"perbankan_syariah","ruling_position":"permitted_with_conditions","ruling_summary":"Lembaga keuangan syariah dapat membiayai pengadaan barang melalui akad jual beli murabahah dengan menyebutkan harga perolehan dan margin keuntungan.","official_source_url":"https://dsnmui.or.id/kategori/fatwa/","verification_status":"verified_official"}
+{"canonical_uri":"fatwa:aaoifi:ss-2","authority":"aaoifi","official_number":"Shari'ah Standard No. 2","year":2000,"title_id":"Kartu Debit dan Kredit","title_en":"Debit Card and Credit Card","title_ar":"بطاقة الحسم","domain":"muamalah_fintech","ruling_position":"distinguished","ruling_summary":"Penerbitan debit card dan charge card dibolehkan selama tanpa bunga dan dilunasi penuh.","official_source_url":"https://aaoifi.com","verification_status":"verified_official"}
+`
+	if err := os.WriteFile(jsonlPath, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	fb, err := corpus.OpenJSONLFatwa(dir)
+	if err != nil {
+		t.Fatalf("OpenJSONLFatwa: %v", err)
+	}
+	defer fb.Close()
+
+	v := openGoldenVerifier(t, nil).WithFatwaBackend(fb)
+
+	// 1. LookupCanonicalURI
+	lu, err := v.LookupCanonicalURI(ctx, "fatwa:dsn-mui:004-2000")
+	if err != nil || !lu.Found || lu.URI != "fatwa:dsn-mui:004-2000" || lu.TextArabic != "المرابحة" {
+		t.Fatalf("LookupCanonicalURI fatwa failed: lu=%+v err=%v", lu, err)
+	}
+
+	// 2. Ref-only valid fatwa
+	repRef := v.VerifyText(ctx, "Lihat ketentuan akad dalam fatwa:dsn-mui:004-2000.", Options{})
+	if !repRef.Passed || repRef.ClaimCount != 1 || repRef.Claims[0].Status != StatusVerifiedExact {
+		t.Fatalf("expected fatwa ref VERIFIED_EXACT, got %+v", repRef)
+	}
+
+	// 3. Valid quote matched against summary
+	repQuote := v.VerifyText(ctx, `Berdasarkan fatwa:dsn-mui:004-2000: "Lembaga keuangan syariah dapat membiayai pengadaan barang melalui akad jual beli murabahah"`, Options{})
+	if !repQuote.Passed || repQuote.Claims[0].Status != StatusVerifiedNormalized {
+		t.Fatalf("expected fatwa quote VERIFIED_NORMALIZED, got %+v", repQuote)
+	}
+
+	// 4. Mismatched fatwa quote attributed to wrong fatwa URI
+	repMiss := v.VerifyText(ctx, `Menurut fatwa:dsn-mui:004-2000: "Penerbitan debit card dan charge card dibolehkan selama tanpa bunga"`, Options{})
+	if repMiss.Passed || repMiss.Claims[0].Status != StatusReferenceMismatch || repMiss.Claims[0].CanonicalURI != "fatwa:aaoifi:ss-2" {
+		t.Fatalf("expected fatwa REFERENCE_MISMATCH pointing to aaoifi:ss-2, got %+v", repMiss)
+	}
+
+	// 5. Non-existent fatwa URI
+	repFake := v.VerifyText(ctx, "Rujukan fiktif fatwa:mui:999-2099.", Options{})
+	if repFake.Passed || repFake.Claims[0].Status != StatusNotFoundHallucination {
+		t.Fatalf("expected fatwa NOT_FOUND_HALLUCINATION, got %+v", repFake)
+	}
+}
+
 func BenchmarkVerifyText(b *testing.B) {
 	raw, err := os.ReadFile(filepath.Join("..", "..", "testdata", "golden_cases.json"))
 	if err != nil {

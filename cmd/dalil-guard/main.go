@@ -69,6 +69,7 @@ func runVerify(ctx context.Context, args []string, stdin io.Reader, stdout, stde
 	dbPath := fs.String("db", defaultDBPath(), "Path to local SQLite FTS5 corpus database")
 	turathDB := fs.String("turath-db", os.Getenv("DALIL_GUARD_TURATH_DB"), "Optional local Kitab Turats SQLite FTS5 DB path")
 	turathURL := fs.String("turath-url", os.Getenv("DALIL_GUARD_TURATH_URL"), "Optional external Kitab Turats HTTP endpoint")
+	fatwaDir := fs.String("fatwa-dir", os.Getenv("DALIL_GUARD_FATWA_DIR"), "Optional contemporary fatwa JSONL file or directory (fiqh-muashir)")
 	jsonOut := fs.Bool("json", false, "Emit machine-readable JSON report")
 	allowPartial := fs.Bool("allow-partial", false, "Allow partial/truncated Quranic excerpts")
 	strictUnverifiable := fs.Bool("strict-unverifiable", false, "Fail if any citation cannot be verified due to missing corpus")
@@ -94,7 +95,7 @@ func runVerify(ctx context.Context, args []string, stdin io.Reader, stdout, stde
 		return 1
 	}
 
-	v, cleanup, err := openVerifier(ctx, *dbPath, *turathDB, *turathURL)
+	v, cleanup, err := openVerifier(ctx, *dbPath, *turathDB, *turathURL, *fatwaDir)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "error opening corpus: %v\n", err)
 		return 1
@@ -130,6 +131,7 @@ func runMCP(ctx context.Context, args []string, stderr io.Writer) int {
 	dbPath := fs.String("db", defaultDBPath(), "Path to local SQLite FTS5 corpus database")
 	turathDB := fs.String("turath-db", os.Getenv("DALIL_GUARD_TURATH_DB"), "Optional local Kitab Turats SQLite FTS5 DB path")
 	turathURL := fs.String("turath-url", os.Getenv("DALIL_GUARD_TURATH_URL"), "Optional external Kitab Turats HTTP endpoint")
+	fatwaDir := fs.String("fatwa-dir", os.Getenv("DALIL_GUARD_FATWA_DIR"), "Optional contemporary fatwa JSONL file or directory (fiqh-muashir)")
 
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -140,7 +142,7 @@ func runMCP(ctx context.Context, args []string, stderr io.Writer) int {
 
 	// Never write operational logs to stdout; stdio MCP owns stdout exclusively.
 	logger := slog.New(slog.NewJSONHandler(stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
-	v, cleanup, err := openVerifier(ctx, *dbPath, *turathDB, *turathURL)
+	v, cleanup, err := openVerifier(ctx, *dbPath, *turathDB, *turathURL, *fatwaDir)
 	if err != nil {
 		logger.Error("failed to open corpus", "db", *dbPath, "err", err)
 		return 1
@@ -166,6 +168,7 @@ func runProxy(ctx context.Context, args []string, stderr io.Writer) int {
 	dbPath := fs.String("db", defaultDBPath(), "Path to local SQLite FTS5 corpus database")
 	turathDB := fs.String("turath-db", os.Getenv("DALIL_GUARD_TURATH_DB"), "Optional local Kitab Turats SQLite FTS5 DB path")
 	turathURL := fs.String("turath-url", os.Getenv("DALIL_GUARD_TURATH_URL"), "Optional external Kitab Turats HTTP endpoint")
+	fatwaDir := fs.String("fatwa-dir", os.Getenv("DALIL_GUARD_FATWA_DIR"), "Optional contemporary fatwa JSONL file or directory (fiqh-muashir)")
 	strict := fs.Bool("strict", false, "Block responses containing unverified, mismatched, or hallucinated citations (HTTP 422)")
 	allowPartial := fs.Bool("allow-partial", false, "Allow partial/truncated Quranic excerpts")
 	strictHarakat := fs.Bool("strict-harakat", false, "Fail verification on explicit harakat mismatches")
@@ -183,7 +186,7 @@ func runProxy(ctx context.Context, args []string, stderr io.Writer) int {
 	}
 
 	logger := slog.New(slog.NewJSONHandler(stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
-	v, cleanup, err := openVerifier(ctx, *dbPath, *turathDB, *turathURL)
+	v, cleanup, err := openVerifier(ctx, *dbPath, *turathDB, *turathURL, *fatwaDir)
 	if err != nil {
 		logger.Error("failed to open corpus", "db", *dbPath, "err", err)
 		return 1
@@ -291,7 +294,7 @@ func runSync(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-func openVerifier(ctx context.Context, dbPath, turathDB, turathURL string) (*verify.Verifier, func(), error) {
+func openVerifier(ctx context.Context, dbPath, turathDB, turathURL, fatwaDir string) (*verify.Verifier, func(), error) {
 	store, err := corpus.OpenReadOnly(dbPath)
 	if err != nil {
 		return nil, nil, fmt.Errorf("%w (run 'dalil-guard sync' first)", err)
@@ -315,13 +318,33 @@ func openVerifier(ctx context.Context, dbPath, turathDB, turathURL string) (*ver
 		turath = tb
 	}
 
+	var fatwa corpus.FatwaBackend
+	if strings.TrimSpace(fatwaDir) != "" {
+		fb, err := corpus.OpenJSONLFatwa(fatwaDir)
+		if err != nil {
+			if turath != nil {
+				_ = turath.Close()
+			}
+			_ = store.Close()
+			return nil, nil, err
+		}
+		fatwa = fb
+	}
+
 	cleanup := func() {
+		if fatwa != nil {
+			_ = fatwa.Close()
+		}
 		if turath != nil {
 			_ = turath.Close()
 		}
 		_ = store.Close()
 	}
-	return verify.New(store, turath), cleanup, nil
+	v := verify.New(store, turath)
+	if fatwa != nil {
+		v.WithFatwaBackend(fatwa)
+	}
+	return v, cleanup, nil
 }
 
 func defaultDBPath() string {

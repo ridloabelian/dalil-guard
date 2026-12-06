@@ -15,10 +15,11 @@ import (
 )
 
 // Verifier performs deterministic citation verification against a local SQLite FTS5
-// corpus store and an optional pluggable TurathBackend.
+// corpus store and optional pluggable TurathBackend and FatwaBackend adapters.
 type Verifier struct {
 	store  *corpus.Store
 	turath corpus.TurathBackend
+	fatwa  corpus.FatwaBackend
 }
 
 // New creates a Verifier backed by store and an optional turath backend (may be nil).
@@ -27,6 +28,22 @@ func New(store *corpus.Store, turath corpus.TurathBackend) *Verifier {
 		store:  store,
 		turath: turath,
 	}
+}
+
+// WithFatwaBackend attaches an optional FatwaBackend to the Verifier and returns it.
+func (v *Verifier) WithFatwaBackend(fb corpus.FatwaBackend) *Verifier {
+	v.fatwa = fb
+	return v
+}
+
+// TurathBackend returns the configured TurathBackend, or nil if none is set.
+func (v *Verifier) TurathBackend() corpus.TurathBackend {
+	return v.turath
+}
+
+// FatwaBackend returns the configured FatwaBackend, or nil if none is set.
+func (v *Verifier) FatwaBackend() corpus.FatwaBackend {
+	return v.fatwa
 }
 
 // Store returns the underlying corpus store.
@@ -259,11 +276,34 @@ func (v *Verifier) LookupCanonicalURI(ctx context.Context, rawURI string) (*Look
 		}, nil
 
 	case uri.KindFatwa:
+		if v.fatwa == nil {
+			return &LookupResult{
+				Found: false,
+				URI:   u.String(),
+				Kind:  uri.KindFatwa,
+				Note:  "No contemporary fatwa corpus loaded",
+			}, nil
+		}
+		rec, err := v.fatwa.Lookup(ctx, u.Authority, u.ID)
+		if err != nil {
+			return nil, err
+		}
+		if rec == nil {
+			return &LookupResult{
+				Found: false,
+				URI:   u.String(),
+				Kind:  uri.KindFatwa,
+				Note:  "Fatwa not found in FatwaBackend",
+			}, nil
+		}
 		return &LookupResult{
-			Found: false,
-			URI:   u.String(),
-			Kind:  uri.KindFatwa,
-			Note:  "No contemporary fatwa corpus loaded",
+			Found:       true,
+			URI:         rec.URI,
+			Kind:        uri.KindFatwa,
+			Title:       fatwaDisplayTitle(rec),
+			TextArabic:  rec.TitleAR,
+			TextEnglish: rec.RulingSummary,
+			Provenance:  fatwaProvenance(v.fatwa.Name(), rec),
 		}, nil
 	}
 	return nil, fmt.Errorf("unsupported URI kind %q", u.Kind)
@@ -278,16 +318,7 @@ func (v *Verifier) verifyClaim(ctx context.Context, c extract.Claim, _ Options) 
 	case uri.KindShamela:
 		return v.verifyShamelaClaim(ctx, c)
 	case uri.KindFatwa:
-		return ClaimResult{
-			Status:     StatusUnverifiableNoCorpus,
-			Kind:       uri.KindFatwa,
-			TrustScore: 0.5,
-			ClaimedURI: c.ClaimedURI,
-			RawText:    c.RawText,
-			Quote:      c.Quote,
-			Span:       spanPtr(c),
-			Note:       "No contemporary fatwa authority corpus loaded",
-		}
+		return v.verifyFatwaClaim(ctx, c)
 	default:
 		return v.verifyUnreferencedQuote(ctx, c)
 	}
@@ -665,6 +696,82 @@ func (v *Verifier) verifyShamelaClaim(ctx context.Context, c extract.Claim) Clai
 	return base
 }
 
+func (v *Verifier) verifyFatwaClaim(ctx context.Context, c extract.Claim) ClaimResult {
+	base := ClaimResult{
+		Kind:       uri.KindFatwa,
+		ClaimedURI: c.ClaimedURI,
+		RawText:    c.RawText,
+		Quote:      c.Quote,
+		Span:       spanPtr(c),
+	}
+	if v.fatwa == nil {
+		base.Status = StatusUnverifiableNoCorpus
+		base.TrustScore = 0.5
+		base.Note = "No contemporary fatwa authority corpus loaded"
+		return base
+	}
+
+	rec, err := v.fatwa.Lookup(ctx, c.Authority, c.FatwaID)
+	if err != nil {
+		base.Status = StatusUnverifiableNoCorpus
+		base.TrustScore = 0.5
+		base.Note = err.Error()
+		return base
+	}
+	if rec == nil {
+		if strings.TrimSpace(c.Quote) != "" {
+			if other := v.findFatwaMatch(ctx, c.Quote); other != nil {
+				base.Status = StatusReferenceMismatch
+				base.TrustScore = 0.25
+				base.CanonicalURI = other.URI
+				base.MatchedText = fatwaMatchedText(other)
+				base.Provenance = fatwaProvenance(v.fatwa.Name(), other)
+				base.Diff = fmt.Sprintf("claimed %s not found; quote matches %s", c.ClaimedURI, other.URI)
+				return base
+			}
+		}
+		base.Status = StatusNotFoundHallucination
+		base.TrustScore = 0.0
+		base.Note = fmt.Sprintf("fatwa %s not found in %s", c.ClaimedURI, v.fatwa.Name())
+		return base
+	}
+
+	if strings.TrimSpace(c.Quote) == "" {
+		base.Status = StatusVerifiedExact
+		base.TrustScore = 1.0
+		base.CanonicalURI = rec.URI
+		base.MatchedText = fatwaMatchedText(rec)
+		base.Provenance = fatwaProvenance(v.fatwa.Name(), rec)
+		return base
+	}
+
+	if matchFatwaQuote(c.Quote, rec) {
+		base.Status = StatusVerifiedNormalized
+		base.TrustScore = 0.95
+		base.CanonicalURI = rec.URI
+		base.MatchedText = fatwaMatchedText(rec)
+		base.Provenance = fatwaProvenance(v.fatwa.Name(), rec)
+		return base
+	}
+
+	if other := v.findFatwaMatch(ctx, c.Quote); other != nil && other.URI != rec.URI {
+		base.Status = StatusReferenceMismatch
+		base.TrustScore = 0.25
+		base.CanonicalURI = other.URI
+		base.MatchedText = fatwaMatchedText(other)
+		base.Provenance = fatwaProvenance(v.fatwa.Name(), other)
+		base.Diff = fmt.Sprintf("claimed %s, quote matches %s", rec.URI, other.URI)
+		return base
+	}
+
+	base.Status = StatusNotFoundHallucination
+	base.TrustScore = 0.0
+	base.MatchedText = fatwaMatchedText(rec)
+	base.Provenance = fatwaProvenance(v.fatwa.Name(), rec)
+	base.Diff = "quoted text does not match cited fatwa"
+	return base
+}
+
 func (v *Verifier) verifyUnreferencedQuote(ctx context.Context, c extract.Claim) ClaimResult {
 	base := ClaimResult{
 		RawText: c.RawText,
@@ -1003,6 +1110,120 @@ func hadithProvenance(h *corpus.HadithRecord) *Provenance {
 	return &Provenance{
 		Source: "hadith:" + h.Collection,
 		Detail: detail,
+	}
+}
+
+func (v *Verifier) findFatwaMatch(ctx context.Context, quote string) *corpus.FatwaRecord {
+	if v.fatwa == nil || strings.TrimSpace(quote) == "" {
+		return nil
+	}
+	cands, err := v.fatwa.Search(ctx, quote, 5)
+	if err != nil {
+		return nil
+	}
+	for i := range cands {
+		if matchFatwaQuote(quote, &cands[i]) {
+			return &cands[i]
+		}
+	}
+	return nil
+}
+
+func matchFatwaQuote(quote string, rec *corpus.FatwaRecord) bool {
+	trimmed := strings.TrimSpace(quote)
+	if trimmed == "" || rec == nil {
+		return false
+	}
+	if arabic.ArabicLetterCount(trimmed) > 0 {
+		qAr := arabic.Normalize(trimmed)
+		if qAr != "" {
+			qWords := arabic.Tokens(qAr)
+			tAr := arabic.Normalize(rec.TitleAR)
+			if tAr != "" && (qAr == tAr || (len(qWords) >= 2 && arabic.ContainsWordSequence(tAr, qAr))) {
+				return true
+			}
+			sAr := arabic.Normalize(rec.RulingSummary)
+			if sAr != "" && len(qWords) >= 2 && arabic.ContainsWordSequence(sAr, qAr) {
+				return true
+			}
+		}
+	}
+	if !hasLatinAlnum(trimmed) {
+		return false
+	}
+	qLat := normalizeLatinWords(trimmed)
+	if qLat == "" {
+		return false
+	}
+	for _, exactField := range []string{rec.TitleID, rec.TitleEN, rec.OfficialNumber} {
+		fLat := normalizeLatinWords(exactField)
+		if fLat != "" && qLat == fLat {
+			return true
+		}
+	}
+	if len(strings.Fields(qLat)) >= 3 {
+		paddedQ := " " + qLat + " "
+		for _, field := range []string{rec.TitleID, rec.TitleEN, rec.RulingSummary, rec.OfficialNumber} {
+			fLat := normalizeLatinWords(field)
+			if fLat != "" && strings.Contains(" "+fLat+" ", paddedQ) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func hasLatinAlnum(s string) bool {
+	for _, r := range s {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
+			return true
+		}
+	}
+	return false
+}
+
+func fatwaDisplayTitle(rec *corpus.FatwaRecord) string {
+	title := rec.TitleID
+	if title == "" {
+		title = rec.TitleEN
+	} else if rec.TitleEN != "" && rec.TitleEN != rec.TitleID {
+		title = rec.TitleID + " / " + rec.TitleEN
+	}
+	if rec.OfficialNumber != "" {
+		if title != "" {
+			return rec.OfficialNumber + " — " + title
+		}
+		return rec.OfficialNumber
+	}
+	return title
+}
+
+func fatwaMatchedText(rec *corpus.FatwaRecord) string {
+	if rec.RulingSummary != "" {
+		return rec.RulingSummary
+	}
+	if rec.TitleID != "" {
+		return rec.TitleID
+	}
+	return rec.TitleEN
+}
+
+func fatwaProvenance(source string, rec *corpus.FatwaRecord) *Provenance {
+	if source == "" {
+		source = "fatwa"
+	}
+	detail := rec.RulingPosition
+	if rec.OfficialNumber != "" {
+		if detail != "" {
+			detail = rec.OfficialNumber + " (" + detail + ")"
+		} else {
+			detail = rec.OfficialNumber
+		}
+	}
+	return &Provenance{
+		Source:      source,
+		Attribution: rec.OfficialSourceURL,
+		Detail:      detail,
 	}
 }
 
