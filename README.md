@@ -12,11 +12,12 @@
 
 `dalil-guard` adalah *citation firewall* deterministik berkecepatan sub-50ms (single binary Go, zero CGO, *offline-first*) yang menangkap klaim rujukan Al-Qur'an, Hadis, dan Kitab Turats dari teks atau respons LLM, lalu memverifikasinya secara ketat terhadap korpus lokal SQLite FTS5 (`modernc.org/sqlite`) — tanpa memanggil LLM lain sebagai juri (*no LLM-as-a-judge*).
 
-Empat mode bawaan dalam satu binary:
-1. **`dalil-guard sync`**: Mengunduh dan memverifikasi SHA-256 korpus terbuka (6.236 ayat Al-Qur'an Uthmani & Imlaei + Sahih Bukhari & Sahih Muslim, atau direktori QUL lokal) menjadi indeks SQLite FTS5 tunggal.
-2. **`dalil-guard verify <file|stdin>`**: CLI deterministik dengan output manusia atau `--json` dan exit code non-zero (`2`) untuk pipeline CI/CD.
-3. **`dalil-guard mcp`**: Server MCP (*stdio*) dengan tool `verify_text`, `verify_quran_quote`, `verify_hadith_citation`, dan `lookup_canonical_uri`.
-4. **`dalil-guard proxy`**: Proxy HTTP kompatibel OpenAI (`--upstream`, `--listen :8088`, mendukung `--strict` HTTP `422` untuk menahan dalil yang keliru/tidak terverifikasi).
+Lima mode bawaan dalam satu binary:
+1. **`dalil-guard sync`**: Mengunduh dan memverifikasi SHA-256 korpus terbuka (6.236 ayat Al-Qur'an Uthmani & Imlaei + Sahih Bukhari & Muslim, atau preset `kutub-sittah` / `kutub-all`, atau direktori QUL lokal) menjadi indeks SQLite FTS5 tunggal.
+2. **`dalil-guard verify <file|stdin>`**: CLI deterministik (termasuk verifikasi rentang ayat `quran:112:1-4`, Kitab Turats via `--turath-db`/`--turath-url`, dan fatwa JSONL via `--fatwa-dir`) dengan exit code non-zero (`2`) untuk pipeline CI/CD.
+3. **`dalil-guard status`**: Menampilkan statistik korpus, ukuran DB, checksum SHA-256 sumber, serta status backend Turats & Fatwa (`--json` didukung).
+4. **`dalil-guard mcp`**: Server MCP (*stdio* atau *Streamable HTTP* via `--transport http`) dengan 5 tool: `verify_text`, `verify_quran_quote`, `verify_hadith_citation`, `lookup_canonical_uri`, dan `corpus_stats`.
+5. **`dalil-guard proxy`**: Proxy HTTP kompatibel OpenAI (`--upstream`, `--listen :8088`, `--strict` HTTP `422`) dan REST verification API langsung (`--api-only`, `POST /v1/verify`, `GET /v1/lookup`).
 
 ---
 
@@ -57,7 +58,7 @@ Every verified or extracted claim normalizes to a uniform ecosystem URI (`intern
 
 | Source Type | Canonical URI Format | Examples |
 | :--- | :--- | :--- |
-| **Al-Qur'an** | `quran:<surah>:<ayah>` | `quran:2:275`, `quran:112:1` |
+| **Al-Qur'an** | `quran:<surah>:<ayah>` / `quran:<surah>:<start>-<end>` | `quran:2:275`, `quran:112:1-4` |
 | **Hadis** | `hadith:<collection>:<number>` | `hadith:bukhari:1`, `hadith:muslim:93` |
 | **Kitab Turats** | `shamela:<book_id>:<vol>:<page>` | `shamela:9595:2:45` |
 | **Fatwa Kontemporer** | `fatwa:<authority>:<id>` | `fatwa:mui:14-2023` |
@@ -93,9 +94,9 @@ CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o dalil-guard ./cmd/dalil-gua
 
 ---
 
-## Quickstart: All 4 Modes
+## Quickstart: CLI, MCP, HTTP API & Proxy
 
-### 1. `dalil-guard sync` — Build Verified Local SQLite FTS5 Corpus
+### 1. `dalil-guard sync` & `status` — Verified Local SQLite FTS5 Corpus
 
 Downloads verified open datasets, verifies/records SHA-256 checksums, and atomically builds `$HOME/.local/share/dalil-guard/corpus.db` (override via `--db` or `DALIL_GUARD_DB`):
 
@@ -103,11 +104,17 @@ Downloads verified open datasets, verifies/records SHA-256 checksums, and atomic
 # Full Quran (6,236 ayahs Uthmani+Imlaei) + Sahih al-Bukhari + Sahih Muslim (~79 MB DB)
 ./dalil-guard sync --sources quran,bukhari,muslim --write-manifest manifest.sha256.json
 
+# Or expand presets (kutub-sittah = Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah):
+./dalil-guard sync --sources quran,kutub-sittah
+
 # Or ingest Quran offline from an existing Tarteel QUL directory layout:
 ./dalil-guard sync --sources quran --qul-dir /path/to/public/qul
 
 # Or verify against a pinned SHA-256 manifest:
 ./dalil-guard sync --manifest manifest.sha256.json
+
+# Inspect corpus stats, SHA-256 provenance, and connected backends:
+./dalil-guard status --fatwa-dir /path/to/fiqh-muashir/data/fatwas --json
 ```
 
 ### 2. `dalil-guard verify` — CLI & CI/CD Firewall
@@ -116,8 +123,11 @@ Downloads verified open datasets, verifies/records SHA-256 checksums, and atomic
 # Audit stdin or a Markdown/text file (returns exit code 0 on pass, 2 on failure)
 cat response.md | ./dalil-guard verify --json
 
-# Strict flags:
-./dalil-guard verify --strict-harakat --strict-unverifiable article.md
+# Strict flags + optional Turath & Fatwa backends:
+./dalil-guard verify --strict-harakat --strict-unverifiable \
+  --turath-db /path/to/shamela.db \
+  --fatwa-dir /path/to/fiqh-muashir/data/fatwas \
+  article.md
 ```
 
 #### GitHub Actions Integration
@@ -127,15 +137,23 @@ cat response.md | ./dalil-guard verify --json
   run: ./dalil-guard verify --db corpus.db --strict-harakat docs/generated.md
 ```
 
-### 3. `dalil-guard mcp` — MCP Server (Stdio)
+### 3. `dalil-guard mcp` — MCP Server (Stdio & Streamable HTTP)
 
-Registers 4 read-only offline tools over stdio for Claude, Antigravity, or Codex:
+Registers 5 read-only offline tools for Claude, Antigravity, or Codex:
 - `verify_text`
 - `verify_quran_quote`
 - `verify_hadith_citation`
 - `lookup_canonical_uri`
+- `corpus_stats`
 
-Example MCP client config (`mcp_config.json`):
+Run over `stdio` (default) or Streamable HTTP (`--transport http --listen 127.0.0.1:8089 --endpoint /mcp`):
+
+```bash
+# Streamable HTTP MCP server
+./dalil-guard mcp --db /var/lib/dalil-guard/corpus.db --transport http --listen 127.0.0.1:8089
+```
+
+Example stdio MCP client config (`mcp_config.json`):
 
 ```json
 {
@@ -148,19 +166,23 @@ Example MCP client config (`mcp_config.json`):
 }
 ```
 
-### 4. `dalil-guard proxy` — OpenAI-Compatible HTTP Guardrail Proxy
+### 4. `dalil-guard proxy` — OpenAI Guardrail Proxy & Direct Verification API
 
-Sits in front of any OpenAI-compatible endpoint (`/v1/chat/completions`, `/v1/responses`), evaluates both JSON and SSE streams, and injects `X-Dalil-Guard-*` headers plus `dalil_guard` audit metadata (or blocks unverified/hallucinated outputs with **HTTP 422** under `--strict`):
+Sits in front of any OpenAI-compatible endpoint (`/v1/chat/completions`, `/v1/responses`), evaluates both JSON and SSE streams, and injects `X-Dalil-Guard-*` headers plus `dalil_guard` audit metadata (or blocks unverified/hallucinated outputs with **HTTP 422** under `--strict`). It also exposes direct verification endpoints (`POST /v1/verify`, `GET /v1/lookup?uri=...`, `GET /healthz`) and supports standalone **`--api-only`** mode without an upstream LLM URL:
 
 ```bash
+# OpenAI-compatible firewall proxy
 ./dalil-guard proxy \
   --upstream https://api.openai.com \
   --listen :8088 \
   --db ~/.local/share/dalil-guard/corpus.db \
   --strict
+
+# Standalone REST verification microservice (--api-only)
+./dalil-guard proxy --api-only --listen :8088 --fatwa-dir /path/to/fiqh-muashir/data/fatwas
 ```
 
-Response headers added on inspected completions:
+Response headers added on inspected completions and `POST /v1/verify`:
 - `X-Dalil-Guard-Status`: `PASS` | `WARN` | `BLOCKED`
 - `X-Dalil-Guard-Trust-Score`: `0.0000`–`1.0000`
 - `X-Dalil-Guard-Claims`: extracted claim count
@@ -169,16 +191,22 @@ Response headers added on inspected completions:
 
 Health endpoint: `GET /healthz`.
 
+### 5. Docker
+
+```bash
+docker build -t dalil-guard:v0.2.0 .
+docker run --rm -p 8088:8088 -v "$HOME/.local/share/dalil-guard:/data" dalil-guard:v0.2.0
+```
+
 ---
 
-## Pluggable `TurathBackend` (Kitab Turats)
+## Pluggable Ecosystem Backends (`TurathBackend` & `FatwaBackend`)
 
-`dalil-guard` ships two built-in adapters in `internal/corpus/turath.go`:
-
-1. **`SQLiteTurathBackend` (`--turath-db <path.db>`):** Auto-detects both:
-   - **`Maktabati/shamela-bm25`** (`chunks` FTS5 table with `V02P045` / `P045` page formatting)
-   - **`shamela-engine`** (`shamela_pages` + `shamela_pages_fts`)
-2. **`HTTPTurathBackend` (`--turath-url http://127.0.0.1:8090`):** Calls `GET /v1/lookup?book_id=&vol=&page=` and `POST /v1/search` (optional bearer auth via `DALIL_GUARD_TURATH_TOKEN`).
+1. **Kitab Turats (`internal/corpus/turath.go`):**
+   - **`SQLiteTurathBackend` (`--turath-db <path.db>`):** Auto-detects native **`shamela-engine`** (`books` + `pages` + `pages_fts`, including `shamela_id` aliases), legacy `shamela_pages`, and **`Maktabati/shamela-bm25`** (`chunks` FTS5 table).
+   - **`HTTPTurathBackend` (`--turath-url http://127.0.0.1:8090`):** Supports both generic `/v1/lookup` + `POST /v1/search` and **`shamela-engine`** REST endpoints (`GET /v1/books/{id}/pages/{page}`, `GET /v1/search?q=...`), with optional bearer auth via `DALIL_GUARD_TURATH_TOKEN`.
+2. **Contemporary Fatwas (`internal/corpus/fatwa.go`):**
+   - **`JSONLFatwaBackend` (`--fatwa-dir <file-or-dir>` / `DALIL_GUARD_FATWA_DIR`):** Loads `fiqh-muashir`-compatible JSONL fatwa datasets (`fatwa:<authority>:<id>`) for deterministic lookup and quote verification.
 
 ---
 

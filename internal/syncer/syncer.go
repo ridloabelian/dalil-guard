@@ -707,7 +707,7 @@ func fetchBytes(ctx context.Context, client *http.Client, rawURL string) ([]byte
 		if err != nil {
 			return nil, err
 		}
-		req.Header.Set("User-Agent", "dalil-guard-sync/0.1.0")
+		req.Header.Set("User-Agent", "dalil-guard-sync/0.2.0")
 		resp, err := client.Do(req)
 		if err == nil {
 			body, readErr := io.ReadAll(io.LimitReader(resp.Body, 128<<20))

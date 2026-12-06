@@ -26,7 +26,7 @@ import (
 	"github.com/ridloabelian/dalil-guard/internal/verify"
 )
 
-var version = "v0.1.0"
+var version = "v0.2.0"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
